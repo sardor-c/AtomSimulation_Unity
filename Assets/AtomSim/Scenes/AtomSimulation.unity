@@ -520,6 +520,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AtomSim.Bohr.ElectronOrbit
   m_Electron: {fileID: 5711025}
+  m_LineMaterial: {fileID: 2100000, guid: b7ffd86ff09dd41719d5d91e15ab40ee, type: 2}
   m_LevelSpacing: 4
   m_AngularSpeed: 2.4
 --- !u!1 &1925060970

@@ -1,4 +1,3 @@
-using System.Reflection.Metadata;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -10,15 +9,20 @@ namespace AtomSim.Bohr {
     public sealed class ElectronOrbit : MonoBehaviour {
 
         const int MaxLevel = 6;
+        const int OrbitPoints = 160;
 
-        [SerializeField] private Transform m_Electron;
-        [SerializeField] private float m_LevelSpacing = 4f;
-        [SerializeField] private float m_AngularSpeed = 2.4f;
+        [SerializeField] Transform m_Electron;
+        [SerializeField] Material m_LineMaterial;
+        [SerializeField] float m_LevelSpacing = 4f;
+        [SerializeField] float m_AngularSpeed = 2.4f;
+
         int m_Level = 1;
         float m_Angle;
+
         void Start() {
-            Debug.Log("ElectronOrbit ishga tushdi");
-            Debug.Log($"ElectronOrbit ishga tushdi. Elektron: {m_Electron.name}");
+            for (int i = 1; i <= MaxLevel; i++) {
+                CreateOrbit(i);
+            }
         }
 
         private void Update() {
@@ -40,6 +44,25 @@ namespace AtomSim.Bohr {
         void SetLevel(int level) {
             m_Level = Mathf.Clamp(level, 1, MaxLevel);
             Debug.Log($"Orbita n = {m_Level}, radius = {m_Level * m_LevelSpacing}");
+        }
+
+        void CreateOrbit(int level) {
+            GameObject orbit = new GameObject($"Orbit n={level}");
+            orbit.transform.SetParent(transform, false);
+
+            LineRenderer line = orbit.AddComponent<LineRenderer>();
+            line.sharedMaterial = m_LineMaterial;
+            line.useWorldSpace = false;
+            line.loop = true;
+            line.widthMultiplier = 0.1f;
+
+            float radius = level * m_LevelSpacing;
+            float step = 2f * Mathf.PI / OrbitPoints;
+            line.positionCount = OrbitPoints;
+            for (int i = 0; i < OrbitPoints; i++) {
+                float angle = i * step;
+                line.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * radius);
+            }
         }
     }
 }
