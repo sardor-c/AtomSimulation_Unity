@@ -16,13 +16,21 @@ namespace AtomSim.Bohr {
         [SerializeField] float m_LevelSpacing = 4f;
         [SerializeField] float m_AngularSpeed = 2.4f;
 
+        [SerializeField] Color m_OrbitColor = new(0.45f, 0.5f, 0.62f, 0.35f);
+        [SerializeField] Color m_CurrentOrbitColor = new(0.25f, 0.75f, 1f, 0.9f);
+
+        readonly LineRenderer[] m_Orbits = new LineRenderer[MaxLevel];
+
+        
+
         int m_Level = 1;
         float m_Angle;
 
         void Start() {
-            for (int i = 1; i <= MaxLevel; i++) {
-                CreateOrbit(i);
+            for (int level = 1; level <= MaxLevel; level++) {
+                m_Orbits[level-1] = CreateOrbit(level);
             }
+            UpdateOrbitColors();
         }
 
         private void Update() {
@@ -43,18 +51,18 @@ namespace AtomSim.Bohr {
 
         void SetLevel(int level) {
             m_Level = Mathf.Clamp(level, 1, MaxLevel);
+            UpdateOrbitColors();
             Debug.Log($"Orbita n = {m_Level}, radius = {m_Level * m_LevelSpacing}");
         }
 
-        void CreateOrbit(int level) {
-            GameObject orbit = new GameObject($"Orbit n={level}");
+        LineRenderer CreateOrbit(int level) {
+            GameObject orbit = new($"Orbit n={level}");
             orbit.transform.SetParent(transform, false);
 
             LineRenderer line = orbit.AddComponent<LineRenderer>();
             line.sharedMaterial = m_LineMaterial;
             line.useWorldSpace = false;
             line.loop = true;
-            line.widthMultiplier = 0.1f;
 
             float radius = level * m_LevelSpacing;
             float step = 2f * Mathf.PI / OrbitPoints;
@@ -63,6 +71,19 @@ namespace AtomSim.Bohr {
                 float angle = i * step;
                 line.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * radius);
             }
+            return line;
         }
+
+        void UpdateOrbitColors() {
+            for (int i = 0; i < MaxLevel; i++) {
+                bool isCurrent = i + 1 == m_Level;
+                Color color = isCurrent ? m_CurrentOrbitColor : m_OrbitColor;
+                LineRenderer line = m_Orbits[i];
+                line.startColor = color;
+                line.endColor = color;
+                line.widthMultiplier = isCurrent ? 0.12f : 0.06f;
+            }
+        }
+
     }
 }
