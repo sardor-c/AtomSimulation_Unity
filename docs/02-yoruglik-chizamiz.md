@@ -51,6 +51,7 @@ Assets/AtomSim/
 | 2 | Birinchi shader: chiziqlar rangini koddan beramiz | joriy orbita yorqin, qolganlari xira |
 | 3 | Sharlar o'rniga porlayotgan nuqtalar: Glow shader va Quad | yumshoq porlayotgan yadro va elektron |
 | 4 | HDR va Bloom | nur atrofga yoyiladi |
+| 5 | Uzuq chiziqlar: MSAA (keyin qo'shildi) | orbitalar kichik Game view'da ham uzilmaydi |
 
 Har qadamdan keyin **Play** ni bosib tekshirasiz. Klaviatura qisqartmalari Windows uchun yozilgan, Mac'dagisi
 qavs ichida: **Ctrl+S (Mac: Cmd+S)**.
@@ -213,7 +214,7 @@ ularni qaytadan quradi.
 | `SetPosition(i, nuqta)` | Positions → Element i | `i`-nuqtaning joyi |
 | `loop = true` | Loop | oxirgi nuqtani birinchisiga tutashtiradi, doira yopiladi |
 | `useWorldSpace = false` | Use World Space o'chiq | nuqtalar otaga nisbatan (local): `Atom`ni sursangiz, orbitalar ham suriladi |
-| `widthMultiplier = 0.1f` | Width | lentaning eni, birlikda: 1080 pikselda `0.1 × 17 = 1.7` piksel |
+| `widthMultiplier = 0.1f` | Width | lentaning eni, birlikda: 1080 pikselda `0.1 × 17 = 1.7` piksel (Game view kichik bo'lsa kamroq, 5-qadam) |
 | `sharedMaterial = ...` | Materials | qaysi material bilan chiziladi |
 
 **Material** majburiy. Materialsiz chiziq pushti-binafsha rangda chiqadi. Unity bu rangni "material yo'q yoki
@@ -1185,6 +1186,140 @@ Unity'da tekshirdim: kamerada Post Processing yoqilganda, bizning Volume'imiz bo
 Tonemapping Neutral'ni qo'lladi. Bizning profilda Tonemapping belgisi olib tashlanganda ham natija Neutral bo'lib
 qoldi, chunki qiymat standart profildan olindi.
 
+## 5-qadam. Uzuq chiziqlar: MSAA
+
+Bu qadam dars yozilgandan keyin qo'shildi. Siz Mac'da orbitalar "biroz uzuq-uzuq, sifatsiz rasmdek" chiqqanini
+aytdingiz. Sababi Mac emas, Game view'ning **piksel o'lchami**. Game view kichik bo'lsa, Windows'da ham xuddi shunday
+bo'ladi. Buni Unity'da turli o'lchamlarda render qilib o'lchadim.
+
+### 5.1. Piksel qachon bo'yaladi
+
+2.2-bo'limdagi 3-bosqichni eslang: **rasterlash**, ya'ni uchburchak qaysi piksellarni qoplashini topish. GPU buni
+juda oddiy qoida bilan qiladi: har bir pikselda faqat **bitta nuqtani**, uning markazini tekshiradi. Markaz
+uchburchak ichida bo'lsa, piksel to'liq bo'yaladi. Tashqarida bo'lsa, umuman bo'yalmaydi, hatto uchburchak pikselning
+yarmini qoplab turgan bo'lsa ham. O'rtacha yo'l yo'q: hammasi yoki hech narsa.
+
+Bu qoida ingichka chiziqqa nima qilishini qo'lda ko'ramiz. Piksellar katak daftardek: har bir katakning eni va bo'yi
+1, markazlari esa `0.5`, `1.5`, `2.5`, `3.5` ... balandliklarda turadi. Eni **0.5 piksel** bo'lgan lenta har ustunda
+`0.15` pikselga ko'tarilib boradi (orbitaning sekin egilayotgan bir bo'lagi shunday):
+
+| Ustun | Lenta qayerdan qayergacha | Ichiga tushgan markaz | Natija |
+|---|---|---|---|
+| 1 | 2.30 dan 2.80 gacha | 2.5 | piksel yonadi |
+| 2 | 2.45 dan 2.95 gacha | 2.5 | piksel yonadi |
+| 3 | 2.60 dan 3.10 gacha | yo'q: 2.5 pastda qoldi, 3.5 hali yuqorida | **bo'sh** |
+| 4 | 2.75 dan 3.25 gacha | yo'q | **bo'sh** |
+| 5 | 2.90 dan 3.40 gacha | yo'q | **bo'sh** |
+| 6 | 3.05 dan 3.55 gacha | 3.5 | piksel yonadi |
+
+Lenta 3–5-ustunlarda ham bor, lekin ikki qator markazlari orasidan "sirg'alib" o'tib ketdi: chiziqda uch piksellik
+teshik paydo bo'ldi. Mana sizning uzilishlaringiz.
+
+Lentaning eni **1 piksel** bo'lsa, 3-ustunda u 2.60 dan 3.60 gacha bo'ladi va 3.5 ichiga tushadi. Markazlar bir-biridan
+roppa-rosa 1 piksel uzoqlikda turadi, shuning uchun uzunligi 1 bo'lgan har qanday oraliqqa albatta bitta markaz
+tushadi. Demak 1 pikseldan qalin chiziq uzilmaydi. Lekin baribir zinapoyaga o'xshaydi: har bir piksel yo to'liq yonadi,
+yo umuman yonmaydi, shuning uchun qiya chiziq zinapoya bo'lib ko'rinadi.
+
+Shakl juda kam nuqta bilan chizilganda paydo bo'ladigan bu buzilishlar (uzilish va zinapoya) **aliasing**
+deyiladi. 1.2-bo'limda doirani kam nuqta bilan chizganimizda ham shunga o'xshash muammo bor edi: shaklni tekshiradigan
+nuqtalar kam edi.
+
+### 5.2. Bizning chiziq necha piksel
+
+01-darsning 5.4-bo'limidagi formula: kamera `55` birlik uzoqlikda, FOV `60°` bo'lsa, ekranga sig'adigan balandlik
+
+```
+2 × 55 × tan(30°) = 2 × 55 × 0.577 = 63.5 birlik
+```
+
+Game view'dagi rasmning balandligi `H` piksel bo'lsa, bir birlik `H / 63.5` pikselga tushadi. Xira orbitaning eni
+`0.06` birlik, joriy orbitaniki `0.12`:
+
+| Game view balandligi | 1 birlik | xira orbita (0.06) | joriy orbita (0.12) |
+|---|---|---|---|
+| 1080 piksel | 1080 / 63.5 = 17.0 piksel | 0.06 × 17.0 = 1.02 piksel | 2.04 piksel |
+| 1000 piksel | 15.7 piksel | 0.94 piksel | 1.89 piksel |
+| 720 piksel | 11.3 piksel | 0.68 piksel | 1.36 piksel |
+| 540 piksel | 8.5 piksel | 0.51 piksel | 1.02 piksel |
+
+Darsni 1080 pikselli rasmda tekshirgan edim. U yerda xira orbita 1.02 piksel, chegaradan sal qalinroq. Game view esa
+odatda bundan kichik bo'ladi, chunki u bitta oynada Scene, Hierarchy va Inspector bilan joy bo'lishadi. Noutbuk
+ekranida ayniqsa kichik. Game view kichraysa, xira orbita 1 pikseldan ingichka bo'lib qoladi va 5.1-bo'limdagi
+teshiklar paydo bo'ladi. Joriy orbita ikki barobar qalin, shuning uchun u kamroq uziladi.
+
+Unity'da o'lchadim. Har bir xira orbitani aylana bo'ylab mayda qadamlar bilan tekshirdim: shu joy atrofida chiziq
+yorqinligining kamida yarmicha yorug' piksel bormi? Bunday piksel topilmagan joy "uzilish" deb sanaldi. Jadvalda
+uzilishlarning orbita uzunligiga nisbatan ulushi, beshta xira orbita bo'yicha eng kichigidan eng kattasigacha:
+
+| Game view balandligi | MSAA yo'q | MSAA 2x | MSAA 4x |
+|---|---|---|---|
+| 1080 piksel | 0% (lekin zinapoya) | 0% | 0% |
+| 720 piksel | 2–10% | 0–0.4% | 0% |
+| 540 piksel | 17–23% | 1.5–3.6% | 0% |
+
+**Mac haqida.** Game view'ning yuqorisidagi o'lcham menyusida (odatda **Free Aspect** deb yozilgan) Retina ekranda
+**Low Resolution Aspect Ratios** belgisi bor. U belgilangan bo'lsa, Unity rasmni ikki barobar kam piksel bilan chizib,
+keyin ikki barobar kattalashtiradi. Bunda chiziqlar yanada ingichka bo'ladi, rasm esa xira va katak-katak
+ko'rinadi. Unity kodida o'qidim: Retina ekranda bu belgi odatda o'chiq turadi. Shu menyu yonidagi **Scale**
+surgichi `1x` da tursin: undan katta bo'lsa, rasm kattalashtiriladi va har bir piksel katta kvadratga aylanadi. Bu
+ikkalasini Mac'da o'zim tekshira olmadim, siz qarab ko'ring.
+
+### 5.3. MSAA: pikselga to'rtta nuqta
+
+**MSAA** (Multi-Sample Anti-Aliasing, "ko'p nuqtali aliasingga qarshi usul") 5.1-bo'limdagi qoidani o'zgartiradi.
+GPU endi har bir pikselda bitta markazni emas, **4 ta nuqtani** tekshiradi. Bu nuqtalar **sample** deyiladi.
+Standart joylashuvda ular pikselning ichida turli balandliklarda turadi: pastdan `1/8`, `3/8`, `5/8` va `7/8`
+qismida (chapdan o'ngga ham turli joyda, lekin soddalik uchun faqat balandligiga qaraymiz). Piksel endi chiziqning
+rangini to'liq emas, **qoplangan nuqtalar ulushicha** oladi:
+
+```
+piksel rangi = chiziq rangi × (qoplangan nuqtalar soni / 4)
+```
+
+Jadvaldagi 3-ustunni qayta hisoblaymiz. Lenta 2.60 dan 3.10 gacha. Pastki piksel 2 dan 3 gacha, uning nuqtalari
+2.125, 2.375, 2.625, 2.875 balandlikda. Lenta ichiga 2.625 va 2.875 tushadi: 4 dan 2 tasi, ya'ni piksel chiziq
+rangining yarmini oladi. Yuqoridagi piksel (3 dan 4 gacha) nuqtalaridan eng pastkisi 3.125, u lentadan tashqarida.
+Natija: ustun bo'sh emas, unda yarim yorqin piksel bor. Chiziq rangi `0.8` bo'lsa, piksel `0.8 × 2/4 = 0.4` bo'ladi.
+
+4-ustunda (2.75 dan 3.25 gacha) pastki pikseldan 2.875, yuqoridagidan 3.125 tushadi: ikkita piksel chorakta
+yorqinlikda. 5-ustunda yana bitta yarim yorqin piksel. Har ustunda jami 2/4 qoplandi, aynan lentaning eni 0.5
+piksel bo'lgani kabi. Teshik yo'q. Ingichka chiziq xiraroq ko'rinadi, bu to'g'ri ham: yarim piksel enli chiziq
+to'liq piksel enlisidan ikki barobar kam yorug'lik beradi. O'lchadim: 540 piksel balandlikda MSAA 4x bilan xira
+orbitalarning eng qorong'i joyi MSAA'siz yongan pikselning taxminan yarmicha yorug' bo'ldi (0–255 shkalada 79
+o'rniga 34–39). Hech qayerda fon rangigacha tushmadi.
+
+Arzonligi: fragment shader baribir har piksel uchun bir marta ishlaydi. 4 ta nuqta faqat "qoplandimi yoki yo'qmi"
+degan savolga javob beradi va har biri o'z rangini saqlaydi. Kadr oxirida GPU har pikseldagi 4 ta rangning
+o'rtachasini oladi. Bu **resolve** deyiladi. Rang uchun xotira 4 barobar ko'p ketadi, hisob esa deyarli oshmaydi.
+
+**Nega kameraning Anti-aliasing'i emas.** Camera komponentida ham **Anti-aliasing** maydoni bor (FXAA, SMAA). Ular
+boshqacha ishlaydi: tayyor rasmdagi keskin chegaralarni topib, ularni yumshatadi. Lekin umuman chizilmagan pikselni
+qaytara olmaydi. O'lchadim: 720 va 540 piksel balandlikda FXAA ham, SMAA ham uzilishlarni MSAA'siz holatdagidek
+qoldirdi (2–10% va 16–23%), faqat chiziqni biroz xiralashtirdi. Ingichka chiziqlar uchun bizga MSAA kerak.
+
+### 5.4. Amal
+
+MSAA kamerada emas, URP asset'ida yoqiladi. Loyihada ikkita URP asset bor (00-dars): `PC_RPAsset` va
+`Mobile_RPAsset`. Editor **PC** sifat darajasini ishlatadi, uning asset'i `PC_RPAsset`. Buni **Edit → Project
+Settings → Quality** da ko'rish mumkin: **PC** qatori tanlangan.
+
+1. Project oynasida `Assets/Settings` papkasini oching (bu `Assets/AtomSim/Settings` emas, loyiha ildizidagisi) va
+   `PC_RPAsset` ni tanlang.
+2. Inspector'da **Quality** bo'limini toping. **Anti Aliasing (MSAA)** maydonini `Disabled` dan `4x` ga o'zgartiring.
+3. **File → Save Project**. Bu sozlama sahnada emas, asset faylida saqlanadi, shuning uchun sahnani saqlash (Ctrl+S)
+   o'rniga loyihani saqlaymiz.
+
+`Mobile_RPAsset` ga tegmaymiz: u faqat Mobile sifat darajasida ishlaydi.
+
+### 5.5. Ishga tushirib ko'ring
+
+- **Play**. Orbitalar butun, uzilishsiz, qiya joylarida zinapoya yo'q, chetlari yumshoq.
+- Game view'ni kichraytiring: uning chegarasini sichqoncha bilan suring. Chiziqlar ingichkalashadi va xiralashadi,
+  lekin uzilmaydi.
+- Taqqoslash uchun Play paytida `PC_RPAsset` da MSAA'ni `Disabled` qiling. Kichik Game view'da xira orbitalar
+  uzuq-uzuq bo'ladi. Keyin `4x` ga qaytaring.
+- Mac'da: 5.2-bo'limdagi **Low Resolution Aspect Ratios** o'chiq va **Scale** `1x` ekanini tekshiring.
+
 ## Nima buzilsa nima bo'ladi
 
 Hammasini Unity'da ataylab buzib, o'lchadim:
@@ -1198,6 +1333,7 @@ Hammasini Unity'da ataylab buzib, o'lchadim:
 | `for` da `i < OrbitPoints` o'rniga `i <= OrbitPoints` | orbitalar chiziladi, lekin har biri uchun Console'da qizil xato | ha: `LineRenderer.SetPosition index out of bounds!` |
 | `m_Orbits[level - 1]` o'rniga `m_Orbits[level]` | `Start` 6-orbitada to'xtaydi, orbitalar oq bo'lib qoladi, ranglar qo'llanmaydi | ha: `IndexOutOfRangeException: Index was outside the bounds of the array.` |
 | kamerada Post Processing o'chiq | Bloom ham, Tonemapping ham yo'q, yorug' markazlar kesilib och sariq | yo'q |
+| `PC_RPAsset` da MSAA **Disabled**, Game view 720 piksel balandlikda | xira orbitalar uzuq-uzuq (uzunligining 2–10% i), joriy orbita butun | yo'q |
 
 Shader xatosida qator raqami xato **keyingi** qatorni ko'rsatadi: kompilyator nuqtali vergulni kutib, keyingi so'zga
 (`return`) duch kelgandagina adashganini tushunadi. Shuning uchun xato qatorining bir qator yuqorisiga ham qarang.
@@ -1217,6 +1353,19 @@ git push
 `git status` da yangi fayllar bilan birga ularning `.meta` fayllari bo'lishi kerak: `Shaders.meta`,
 `AdditiveLine.shader.meta`, `Glow.shader.meta`, `OrbitLine.mat.meta`, `Settings.meta`,
 `AtomSimVolumeProfile.asset.meta`. O'zgargan fayllar: `ElectronOrbit.cs`, sahna, `Nucleus.mat`, `Electron.mat`.
+
+5-qadam keyin qo'shildi. 1–4-qadamlarni allaqachon commit qilgan bo'lsangiz, uni alohida commit qiling. O'zgargan
+fayl bitta, `Assets/Settings/PC_RPAsset.asset`:
+
+```
+git add Assets/Settings/PC_RPAsset.asset
+git commit -m "Enable MSAA 4x"
+git push
+```
+
+`git diff` da `m_MSAA: 1` → `m_MSAA: 4` dan tashqari yana bir nechta yangi qator chiqadi (masalan,
+`m_ShadowSmallMeshScreenPercentages`). Bu normal holat: asset fayli URP'ning eski versiyasida yozilgan edi, Unity uni
+saqlayotganda yangi versiyaning maydonlarini ham qo'shib qo'yadi. Loyiha nusxasida tekshirdim.
 
 ## Ixtiyoriy tajribalar
 
@@ -1268,6 +1417,11 @@ git push
 | Threshold | Bloom boshlanadigan yorqinlik chegarasi |
 | Tonemapping | keng yorqinlikni 0–1 ga silliq siqish |
 | Vignette | ekran chetlarini qoraytirish |
+| rasterlash | uchburchak qaysi piksellarni qoplashini topish; MSAA'siz faqat piksel markazi tekshiriladi |
+| aliasing | shakl kam nuqta bilan chizilganda chiqadigan zinapoya va uzilishlar |
+| MSAA, sample | pikselda 4 ta nuqtani tekshirib, rangni qoplangan ulushga qarab berish / shu nuqtalarning har biri |
+| resolve | MSAA'da pikseldagi nuqtalar ranglarining o'rtachasini olish |
+| FXAA, SMAA | tayyor rasmdagi keskin chegaralarni yumshatish; chizilmagan pikselni qaytarmaydi |
 
 ## Keyingi dars
 

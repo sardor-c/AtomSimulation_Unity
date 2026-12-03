@@ -78,6 +78,11 @@ Pitfalls of this recipe:
   set (otherwise the aspect is the batch screen's). PIL (Python 3.11, `py -3`) is installed for crops/side-by-sides.
   Volume changes made from eval show up only after one extra render; `component.active = false` did not take
   effect, overriding the parameter did.
+- MSAA in RT renders (measured 2026-12-02, URP 17.6 `GetIntermediateTexturesMSAA`): a camera with a
+  `targetTexture` uses `targetTexture.antiAliasing`, one without (the Game view) uses `asset.msaaSampleCount`. So in
+  eval renders set `rt.antiAliasing = n`; changing only the asset changed nothing. `QualitySettings.antiAliasing`
+  stayed 0 after a scripted asset change. `editor.playmode start` prints nothing on success; check with
+  `Application.isPlaying`. Shut the batch Editor down with `unity close <copy>`.
 - Deleting a `.meta` locally does NOT break references: Unity re-creates it with the same GUID from `Library`.
   A changed GUID (what a fresh clone without the `.meta` gets) does: component shows as missing,
   `The referenced script (Unknown) on this Behaviour is missing!`.
@@ -130,6 +135,13 @@ Pitfalls of this recipe:
   conversion**, without `[HDR]` it is converted (grey 0.5 → 0.214). LineRenderer vertex colours are converted too.
   So switching a Lit material (`_BaseColor` stored as sRGB) to a shader with `[HDR] _BaseColor` makes the colour
   pastel; lesson 02's Glow therefore uses a plain `_BaseColor` + separate `_Intensity` float.
+- Thin lines vs Game view size (measured 2026-12-02): camera at -55, FOV 60 shows 63.5 units, so 1 unit =
+  H / 63.5 px. Lines under 1 px break up without MSAA (0.06-wide orbits: 0% gaps at 1080 px, 2–10% at 720,
+  17–23% at 540); MSAA 4x gives 0% at all sizes; FXAA/SMAA leave the gaps unchanged. The editor uses the PC quality
+  level (`m_CurrentQuality: 1`), i.e. `PC_RPAsset`; MSAA there was Disabled until lesson 02 step 5. Saving
+  `PC_RPAsset` also adds 4 new serialized fields (asset written by an older URP). Game view "Low Resolution Aspect
+  Ratios" defaults to `pixelsPerPoint <= 1` (read from IL of `GameViewSizes.DefaultLowResolutionSettingForStandalone`),
+  so it is off by default on Retina.
 - Menus (6000.6.11): `Assets/Create/Shader/URP Unlit Shader`, `Assets/Create/Rendering/Volume Profile`,
   `GameObject/Volume/Global Volume`, `GameObject/3D Object/Quad`; Volume `Add Override → Post-processing → Bloom /
   Tonemapping / Vignette`; Camera `Rendering → Post Processing`. Built-in Quad: 4 verts at (±0.5, ±0.5, 0), uv 0..1,
@@ -253,6 +265,19 @@ Update this at the end of every session.
   step-1 file and give the `<details>` file. Not checked by Claude: anything on the Mac (Metal compile, look at
   Retina resolution, `Cmd+Delete`), the Inspector GUI itself (materials/volume were set through code that does
   what the Inspector does).
+- 2026-12-02 (Windows PC; the user's GUI Editor was open on the project here): the user finished lesson 02 on the Mac
+  (`aec5aa6`, `2722fed`, `560aee4`), said everything worked as expected, except that on the Retina screen the orbit
+  lines looked "biroz uzuq-uzuq, sifatsiz rasmdek". Review of their files: matches the lesson; nits told to the user:
+  shader file named `AdditeLine.shader` (shader name inside is correct, so it works; rename in Unity if wanted),
+  `private` only on `Update`. Global Volume sits at (1.6, 0.3, 0), harmless. Measured the cause in a scratch copy
+  (see Project facts "Thin lines"): sub-pixel line width, not the Mac itself. Added lesson 02 **step 5 "Uzuq
+  chiziqlar: MSAA"** (pixel-centre rule worked by hand, px-per-unit table, measured gap table, MSAA samples worked
+  by hand, why FXAA/SMAA don't help, `PC_RPAsset → Quality → Anti Aliasing (MSAA) → 4x`, File → Save Project), plus
+  rows in the step table, "nima buzilsa", Git (separate commit, extra serialized fields) and glossary. README 02 →
+  bajarildi (5-qadam keyin qo'shildi). Not verified: Inspector GUI path (labels read from URP source), toggling
+  MSAA during Play in a real Game view (follows from the source: the asset is read every frame), anything on the
+  Mac (Low Resolution Aspect Ratios / Scale checks are hedged in the lesson). The user's Game view size on the Mac
+  is unknown.
 
 Decisions so far:
 - The folder was renamed to **`Assets/AtomSim`** in `85d4b40` (was `Assets/AtomSIm`); `Assets/AtomSim.meta` was
@@ -276,21 +301,26 @@ Decisions so far:
   (K&R braces, `Vert`/`Frag`, `Attributes`/`Varyings`, `input`/`output` names). The reference creates glow objects
   in code; the course keeps them in the scene. Lesson 03 should decide whether `BohrAtom2D` takes over these
   scene objects or creates them (the reference creates them in code).
+- `PC_RPAsset` MSAA 4x (lesson 02 step 5, 2026-12-02) so thin lines stay continuous in small Game views. The
+  reference uses MSAA off + FXAA on the camera instead; the course does not follow it there (FXAA measured useless
+  for the gaps). Keep later thin geometry (photon wave packets, standing waves) in mind: MSAA covers it.
 
 ## Next session: start here
 
-1. Run `git fetch`, `git status -sb`, `git log --oneline -5`. Expect the lesson-02 docs commit (pushed by Claude at
-   the user's request, or by the user) and later the user's lesson-02 work from the Mac. If `origin/main` is ahead,
-   ask the user to `git pull` here before editing docs (see "macOS").
-2. The user does lesson 02 on the Mac. When they report: ask what they saw at each "Ishga tushirib ko'ring" (Mac
-   look, Retina line widths, whether `Cmd+Delete` deleted the light, the shader error text `(on metal)`), and fix the
-   lesson where the Mac differs. Review on request with `git show origin/main:<path>` (scene, materials, profile,
-   `ElectronOrbit.cs`, shaders); to run it, pull, then copy to the scratchpad.
-3. Only after they confirm lesson 02 is done: write 03 Bor atomi (read `../AtomSimulation` `BohrAtom2D.cs`,
-   `Hydrogen.cs`, `HydrogenTests.cs` first; decide scene objects vs code-created glows, see Decisions), update
-   README statuses and Progress. Before running Unity, make sure no other Claude session is using it (the user
-   warned about that on 2026-11-28; today the user said the PC was free).
-4. The scratchpad (step files, eval scripts `render.cs` etc., `check02.py`) is temporary and may be gone. Re-create:
-   the checker extracts the lesson's code blocks, compares full files with the verified step files and applies every
-   ```diff block in order to the previous step's file.
+1. Run `git fetch`, `git status -sb`, `git log --oneline -5`. Expect the docs commit for lesson 02 step 5 (made by
+   the user on Windows) and the user's `Enable MSAA 4x` commit (`Assets/Settings/PC_RPAsset.asset`, `m_MSAA: 4`). If
+   `origin/main` is ahead, ask the user to `git pull` here before editing docs (see "macOS").
+2. Ask how step 5 looked on the Mac: lines continuous? Were "Low Resolution Aspect Ratios" / Scale different from
+   default? Their Game view pixel size? Correct step 5 where the Mac differs. Still unanswered from lesson 02:
+   whether `Cmd+Delete` deleted the light and the shader error text `(on metal)` (the user only said "hammasi
+   kutilgandek ishladi").
+3. Then write 03 Bor atomi (read `../AtomSimulation` `BohrAtom2D.cs`, `Hydrogen.cs`, `HydrogenTests.cs` first;
+   decide scene objects vs code-created glows, see Decisions), update README statuses and Progress. Before running
+   Unity, check `Get-Process Unity` / command lines: the user's own GUI Editor on the project is fine (work in a
+   scratch copy), but don't collide with another Claude session's batch Editor.
+4. The scratchpad (eval scripts `render.cs`, ring-gap checker `rings.py`, `check02.py`) is temporary and may be gone.
+   Re-create as needed: lesson checker = extract the lesson's code blocks, compare full files with verified step
+   files, apply every ```diff block in order to the previous step's file. Ring-gap checker = sample each orbit
+   circle (centre/px-per-unit from `WorldToViewportPoint`), max luminance in a ±3 px radial × ±0.5 px tangential
+   window, count samples below half of the 90th percentile.
 5. Keep this section current: rewrite it at the end of every session so the next one knows where to start.
