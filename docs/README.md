@@ -29,7 +29,7 @@ davomida o'zgarishi mumkin. Har bir dars siz oldingisini tugatganingizdan keyin 
 
 | # | Dars | Holat |
 |---|---|---|
-| 03 | Bor atomi: energiya darajalari va birinchi test | reja |
+| 03 | [Bor atomi: energiya darajalari va birinchi test](03-bor-atomi.md) | yozildi |
 | 04 | Foton: yorug'lik, to'lqin uzunligi va yutilish | reja |
 | 05 | Nurlanish va spektr: tasodif, yashash vaqti, de Broyl to'lqini | reja |
 

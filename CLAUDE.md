@@ -181,8 +181,10 @@ Part I — Unity basics
   from code), HDR via `_Intensity` 4, Bloom/Tonemapping/Vignette in a Global Volume. Math: polygon error
   r(1−cos(π/N)), colour as numbers and adding light, UV ×2−1, length, smoothstep, pow.
 Part II — Bohr model (2D)
-- 03 Bor atomi: Coulomb force, energy, eV, negative = bound, E_n = -13.6/n^2, r ∝ n^2, angular speed ∝ 1/n^3,
-  `Hydrogen.cs`, asmdef (Runtime), first EditMode test, BohrAtom2D creating orbits in code, smoothing (Lerp/exp).
+- 03 Bor atomi (written 2026-12-03): scientific notation, force, centripetal requirement, Coulomb (inverse square),
+  electron speed/period from real SI numbers, kinetic/potential/total energy, eV, −13.6 derived, Bohr rule
+  m·v·r = n·hbar checked for n = 1, 2, 3, E_n = −13.6/n², r ∝ n², `Hydrogen.cs`, asmdefs, first EditMode tests,
+  rename to `BohrAtom2D` (GUID), angular speed ∝ 1/n³, smoothing with Lerp + half-life (0.5^(dt/h), not exp).
 - 04 Foton: light as a wave, wavelength/frequency, E = hc/λ, visible spectrum colours, absorption only on matching
   energy (tolerance), mouse click → ray/plane intersection, photon wave packet, pooling.
 - 05 Nurlanish va spektr: spontaneous emission, random lifetime (exponential), series (Lyman/Balmer/Paschen),
@@ -279,6 +281,35 @@ Update this at the end of every session.
   Mac (Low Resolution Aspect Ratios / Scale checks are hedged in the lesson). The user's Game view size on the Mac
   is unknown.
 
+- 2026-12-03 (Windows PC; the user's GUI Editor was open on the project here): the user said lesson 02 is done.
+  git: HEAD = origin/main = `70becc3` (the docs commit for 02 step 5); **no `Enable MSAA 4x` commit**, the repo's
+  `PC_RPAsset` still has `m_MSAA: 1` (lesson 03 tells the user to commit it, or do step 5 first). Nothing of the
+  user's lesson-02 files changed since the 2026-12-02 review. Wrote `docs/03-bor-atomi.md`, README 03 → yozildi.
+  Lesson 03 = 4 steps: (1) force/Coulomb/energy/eV/Bohr rule worked with real SI numbers, `Runtime/Physics/Hydrogen.cs`
+  (`RydbergEv`, `BohrRadiusNm`, `EnergyEv`, `OrbitRadiusNm`), `SetLevel` logs `Orbita: n = 1, E = -13.61 eV, haqiqiy
+  radius = 0.053 nm` and `Start` calls `SetLevel(m_Level)`; (2) `Runtime/AtomSim.Runtime.asmdef` via Inspector
+  (Unity.InputSystem ref, Root Namespace AtomSim), `Tests/Editor/AtomSim.Tests.asmdef` typed as JSON
+  (`references: AtomSim.Runtime`, `optionalUnityReferences: TestAssemblies`, `includePlatforms: Editor`, the form of
+  Unity 6.6's own `NewEditModeTestAssembly` template), `HydrogenTests.cs` (4 TestCases + 3 tests = 7); (3) rename
+  `ElectronOrbit.cs` → `BohrAtom2D.cs` in the Project window (GUID `28e8e5b1...` kept), angular speed
+  `m_AngularSpeed / n³`; (4) `m_VisualRadius` eased with half-life `m_RadiusHalfLife = 0.1` via
+  `t = 1 − 0.5^(dt / halfLife)` (equivalent to the reference's `1 − exp(−8 dt)`, chosen because halving is easier to
+  explain than e), `RadiusOf(level)`. All verified in a scratch copy (6000.6.11f1): every step 0 errors/0 warnings;
+  Play logs as written; 7 tests pass; ω measured 2.400 / 0.300 / ≈0.011 rad/s at n = 1/2/6; radius curve at
+  targetFrameRate 60 and 165 both within 0.008 of 8 − 4·0.5^(t/0.1); half-life 0 → instant; scene component keeps
+  all fields after asmdef move and rename. "Nima buzilsa" rows measured (missing InputSystem ref CS0234; missing
+  Runtime ref in tests CS0234 'Physics'; `/ n` → 4/7 fail; `1 / (n * n)` integer division → 5/7 fail, compiler
+  silent; outside-Unity rename → .meta warning + Missing component; constant `Lerp(…, 0.1f)` → per-frame sequence
+  identical at 60/165 fps; no `m_VisualRadius` init → electron glides out of the nucleus). Experiment 1
+  (`level * level * m_LevelSpacing / MaxLevel`, no CS0414 warning unlike a formula without `m_LevelSpacing`) rendered
+  and looked at; experiment 2 test passes. `git` shows the rename as `R` for both `.cs` and `.meta` (checked in a temp
+  repo with the user's `ElectronOrbit.cs`). Facts learned: Test Runner tabs are EditMode/PlayMode/Player
+  (`TestRunnerWindow.cs`); asmdef Inspector labels Name / Root Namespace / Assembly Definition References / Use GUIDs
+  (read via reflection); `Create → Scripting → Assembly Definition` sets `name` = typed file name; `Empty C# Script`
+  creates `public class X { }` without namespace; the batch Editor's culture is en-US (Mac culture unknown, lesson
+  hedges a possible decimal comma). Not checked by Claude: the Inspector clicks themselves (asmdef `+`/⊙/Apply), the
+  Test Runner GUI tree layout, F2/Return rename shortcut on the Mac, anything on the Mac.
+
 Decisions so far:
 - The folder was renamed to **`Assets/AtomSim`** in `85d4b40` (was `Assets/AtomSIm`); `Assets/AtomSim.meta` was
   committed from the Mac in `79ddcfb`.
@@ -299,28 +330,43 @@ Decisions so far:
   on the lesson-01 materials, `_BaseColor` kept). `Directional Light` deleted. `Global Volume` with
   `Assets/AtomSim/Settings/AtomSimVolumeProfile.asset`. Shaders: `Assets/AtomSim/Shaders/{AdditiveLine, Glow}.shader`
   (K&R braces, `Vert`/`Frag`, `Attributes`/`Varyings`, `input`/`output` names). The reference creates glow objects
-  in code; the course keeps them in the scene. Lesson 03 should decide whether `BohrAtom2D` takes over these
-  scene objects or creates them (the reference creates them in code).
+  in code; the course keeps them in the scene.
+- Lesson 03 decided: `BohrAtom2D` keeps using the scene-built `Nucleus`/`Electron` (no code-created glows, no
+  `Assign`, no `Awake` material copies). After lesson 03 the script is `Runtime/Bohr/BohrAtom2D.cs` (GUID
+  `28e8e5b19942f3549be0a2681ad89201`, same as the old `ElectronOrbit.cs`), fields as after 02 plus
+  `m_RadiusHalfLife` 0.1, private `m_VisualRadius`, `RadiusOf(level) => level * m_LevelSpacing`, `MaxLevel` is a
+  private `const` (the reference makes it `public const` for the UI: change when lesson 14/15 needs it).
+  `Hydrogen` (`AtomSim.Physics`, static, double) has `RydbergEv` 13.605693122994, `BohrRadiusNm` 0.0529177 (not in the
+  reference), `EnergyEv`, `OrbitRadiusNm` (not in the reference). Asmdefs: `AtomSim.Runtime` (GUID ref to
+  Unity.InputSystem) and `AtomSim.Tests` (short JSON form, see Progress). Tests live in
+  `Tests/Editor/HydrogenTests.cs`; later lessons add their tests there.
 - `PC_RPAsset` MSAA 4x (lesson 02 step 5, 2026-12-02) so thin lines stay continuous in small Game views. The
   reference uses MSAA off + FXAA on the camera instead; the course does not follow it there (FXAA measured useless
   for the gaps). Keep later thin geometry (photon wave packets, standing waves) in mind: MSAA covers it.
 
 ## Next session: start here
 
-1. Run `git fetch`, `git status -sb`, `git log --oneline -5`. Expect the docs commit for lesson 02 step 5 (made by
-   the user on Windows) and the user's `Enable MSAA 4x` commit (`Assets/Settings/PC_RPAsset.asset`, `m_MSAA: 4`). If
-   `origin/main` is ahead, ask the user to `git pull` here before editing docs (see "macOS").
-2. Ask how step 5 looked on the Mac: lines continuous? Were "Low Resolution Aspect Ratios" / Scale different from
-   default? Their Game view pixel size? Correct step 5 where the Mac differs. Still unanswered from lesson 02:
-   whether `Cmd+Delete` deleted the light and the shader error text `(on metal)` (the user only said "hammasi
-   kutilgandek ishladi").
-3. Then write 03 Bor atomi (read `../AtomSimulation` `BohrAtom2D.cs`, `Hydrogen.cs`, `HydrogenTests.cs` first;
-   decide scene objects vs code-created glows, see Decisions), update README statuses and Progress. Before running
-   Unity, check `Get-Process Unity` / command lines: the user's own GUI Editor on the project is fine (work in a
-   scratch copy), but don't collide with another Claude session's batch Editor.
-4. The scratchpad (eval scripts `render.cs`, ring-gap checker `rings.py`, `check02.py`) is temporary and may be gone.
-   Re-create as needed: lesson checker = extract the lesson's code blocks, compare full files with verified step
-   files, apply every ```diff block in order to the previous step's file. Ring-gap checker = sample each orbit
-   circle (centre/px-per-unit from `WorldToViewportPoint`), max luminance in a ±3 px radial × ±0.5 px tangential
-   window, count samples below half of the 90th percentile.
+1. Run `git fetch`, `git status -sb`, `git log --oneline -5`. Expect the docs commit for lesson 03 (made by the user
+   on Windows), possibly the `Enable MSAA 4x` commit (`PC_RPAsset`, `m_MSAA: 4`) and the user's lesson-03 commit from
+   the Mac. If `origin/main` is ahead, ask the user to `git pull` here before editing docs (see "macOS").
+2. If the user reports lesson 03 done, review it (`git show origin/main:<path>`): `Hydrogen.cs`, both asmdefs (the
+   Runtime one was made in the Inspector: check it has the Input System GUID ref), `HydrogenTests.cs`,
+   `BohrAtom2D.cs` + `.meta` GUID still `28e8e5b1...`, scene `m_Script` unchanged. Ask what was unclear in the
+   physics part (it is the densest lesson so far) and fix the lesson where they stumbled. Still open: MSAA step 5 on
+   the Mac (lines continuous? Low Resolution Aspect Ratios / Scale?), `Cmd+Delete`, `(on metal)` shader error text,
+   decimal comma in the Mac Console, F2 vs Return rename on the Mac, Test Runner tree layout.
+3. Then write 04 Foton (read the reference `BohrAtom2D.cs` photon parts, `Hydrogen.TransitionWavelengthNm`,
+   `HcEvNm`, `WavelengthToColor`, `BalmerAlpha_Is656nm` test first). The course's `BohrAtom2D` differs from the
+   reference (scene objects, `RadiusOf`, half-life smoothing): build photons on top of the course file, not the
+   reference. Thin wave-packet lines are covered by MSAA only if the user did 02 step 5. Before running Unity, check
+   `Get-Process Unity` / command lines: the user's own GUI Editor on the project is fine (work in a scratch copy),
+   but don't collide with another Claude session's batch Editor.
+4. The scratchpad (`steps/s0..s4`, `ev/*.cs` eval scripts incl. async per-frame recorders, `check03.py`) is
+   temporary and may be gone. Re-create as needed: lesson checker = extract the lesson's code blocks (also the ones
+   indented inside list items), compare full files with verified step files, apply every ```diff block in order to
+   the previous step's file. Per-frame measurement trick that worked: `script eval` code may `await
+   System.Threading.Tasks.Task.Yield()` in a loop and sample `Time.frameCount`/positions each frame;
+   `Application.targetFrameRate = 60/165` makes batch Play frames regular. `unity command test run --mode editor
+   [--filter X]` runs EditMode tests in the batch Editor. After `unity recompile` the Pipeline server may be briefly
+   gone (exit 12): `unity status --until-ready` and retry.
 5. Keep this section current: rewrite it at the end of every session so the next one knows where to start.
