@@ -1,0 +1,12 @@
+{
+	"name": "AtomSim.Tests",
+	"references": [
+		"AtomSim.Runtime"
+	],
+	"optionalUnityReferences": [
+		"TestAssemblies"
+	],
+	"includePlatforms": [
+		"Editor"
+	]
+}

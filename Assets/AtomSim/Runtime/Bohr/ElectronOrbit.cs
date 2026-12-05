@@ -1,3 +1,4 @@
+using AtomSim.Physics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -21,16 +22,14 @@ namespace AtomSim.Bohr {
 
         readonly LineRenderer[] m_Orbits = new LineRenderer[MaxLevel];
 
-        
-
         int m_Level = 1;
         float m_Angle;
 
         void Start() {
             for (int level = 1; level <= MaxLevel; level++) {
-                m_Orbits[level-1] = CreateOrbit(level);
+                m_Orbits[level - 1] = CreateOrbit(level);
             }
-            UpdateOrbitColors();
+            SetLevel(m_Level);
         }
 
         private void Update() {
@@ -52,7 +51,10 @@ namespace AtomSim.Bohr {
         void SetLevel(int level) {
             m_Level = Mathf.Clamp(level, 1, MaxLevel);
             UpdateOrbitColors();
-            Debug.Log($"Orbita n = {m_Level}, radius = {m_Level * m_LevelSpacing}");
+
+            double energy = Hydrogen.EnergyEv(m_Level);
+            double radius = Hydrogen.OrbitRadiusNm(m_Level);
+            Debug.Log($"Orbita : n = {m_Level}, E = {energy:F2} eV, haqiqiy radius = {radius:F3} nm");
         }
 
         LineRenderer CreateOrbit(int level) {
