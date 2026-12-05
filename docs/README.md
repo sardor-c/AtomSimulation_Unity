@@ -29,8 +29,8 @@ davomida o'zgarishi mumkin. Har bir dars siz oldingisini tugatganingizdan keyin 
 
 | # | Dars | Holat |
 |---|---|---|
-| 03 | [Bor atomi: energiya darajalari va birinchi test](03-bor-atomi.md) | yozildi |
-| 04 | Foton: yorug'lik, to'lqin uzunligi va yutilish | reja |
+| 03 | [Bor atomi: energiya darajalari va birinchi test](03-bor-atomi.md) | bajarildi |
+| 04 | [Foton: yorug'lik, to'lqin uzunligi va yutilish](04-foton.md) | yozildi |
 | 05 | Nurlanish va spektr: tasodif, yashash vaqti, de Broyl to'lqini | reja |
 
 ## III qism: Kvant atom

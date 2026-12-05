@@ -185,8 +185,11 @@ Part II — Bohr model (2D)
   electron speed/period from real SI numbers, kinetic/potential/total energy, eV, −13.6 derived, Bohr rule
   m·v·r = n·hbar checked for n = 1, 2, 3, E_n = −13.6/n², r ∝ n², `Hydrogen.cs`, asmdefs, first EditMode tests,
   rename to `BohrAtom2D` (GUID), angular speed ∝ 1/n³, smoothing with Lerp + half-life (0.5^(dt/h), not exp).
-- 04 Foton: light as a wave, wavelength/frequency, E = hc/λ, visible spectrum colours, absorption only on matching
-  energy (tolerance), mouse click → ray/plane intersection, photon wave packet, pooling.
+- 04 Foton (written 2026-12-05): wave/wavelength/frequency/speed, sin as a frozen wave, light as EM wave, c, nm,
+  spectrum + UV/IR, Planck/Einstein, E = h·f = hc/λ, 1239.84 eV·nm derived, transition table, Balmer lines,
+  `Hydrogen.HcEvNm/GapEv/PhotonWavelengthNm/PhotonEnergyEv`, mouse → ScreenPointToRay → plane z = 0 (worked by
+  hand), normalize, nested class, List/foreach, pooling (SetActive), wave packet (envelope × sin, (−y, x)),
+  colour stops + InverseLerp/Color.Lerp, absorption with 0.03 eV tolerance, right-click laser (Inspector λ).
 - 05 Nurlanish va spektr: spontaneous emission, random lifetime (exponential), series (Lyman/Balmer/Paschen),
   656 nm test, de Broglie standing wave, C# events.
 Part III — quantum atom
@@ -309,6 +312,38 @@ Update this at the end of every session.
   creates `public class X { }` without namespace; the batch Editor's culture is en-US (Mac culture unknown, lesson
   hedges a possible decimal comma). Not checked by Claude: the Inspector clicks themselves (asmdef `+`/⊙/Apply), the
   Test Runner GUI tree layout, F2/Return rename shortcut on the Mac, anything on the Mac.
+- 2026-12-05 (Windows PC; the user's GUI Editor was open on the project here, and lesson 03 was evidently done on
+  this PC: Editor started 19:48, commits `2129d1f`, `a5147dd` the same day): the user said lesson 03 is done
+  ("hammasini yakunladim"). git: HEAD = origin/main = `a5147dd`, clean. Review: `BohrAtom2D.cs` identical to the
+  lesson (CRLF only), GUID kept, scene `m_Script` unchanged; tests = the lesson's 7 (experiment-2 test not added);
+  `Hydrogen.cs` has **`public static double`** instead of `const` for `RydbergEv`/`BohrRadiusNm` + comment typos
+  (lesson 04 explains why const matters: CS0131 measured, domain reload keeps statics; step 1 replaces the file).
+  Still **no MSAA commit** (`m_MSAA: 1`); lesson 04 reminds again. Wrote `docs/04-foton.md`, README 03 → bajarildi,
+  04 → yozildi. Lesson 04 = 4 steps: (1) light/photon theory, `Hydrogen` gets `HcEvNm` 1239.841984, `GapEv(lower,
+  upper)`, `PhotonWavelengthNm(eV)`, `PhotonEnergyEv(nm)`; `SetLevel` logs `n = 2 ga chiqish uchun foton: 10.20 eV,
+  121.5 nm`; tests `GapPhoton_HasKnownWavelength` (3 TestCases) + `PhotonEnergy_AndWavelength_AreInverse` → 11;
+  (2) left click → `ScreenToAtomPlane` (ScreenPointToRay + plane z of `Atom`, InverseTransformPoint), nested
+  `sealed class Photon {Line, Position, Direction, EnergyEv, Alive}`, `List<Photon>` pool (`SetActive`), line drawn
+  once in local space, transform moved each frame, speed 20, length 5, dies beyond 100; new material
+  `Materials/Photon.mat` (Ctrl+D of OrbitLine, Intensity 3) in field `m_PhotonMaterial`; (3) `DrawPhoton`: 100 points,
+  `0.45 × sin(π s/5) × sin(2π s/λd)`, side `(−y, x)`, λd = Clamp(nm/500, 0.4, 2.5); `WavelengthToColor` = 9 colour
+  stops (`s_SpectrumNm`/`s_SpectrumColors`) + InverseLerp/Color.Lerp, UV (0.55, 0.35, 1), IR (0.3, 0.03, 0.03) (first
+  try (0.55, 0.06, 0.06) looked like 656 red at Intensity 3); (4) `Checked` flag, `TryAbsorb` loops all upper levels
+  with `Math.Abs(diff) < 0.03` eV, right click = laser `m_LaserWavelengthNm` 500. Verified in a scratch copy
+  (6000.6.11f1), mouse/keys simulated (`InputSystem.AddDevice<Mouse>`, `MouseState.WithButton`), renders 1920×1080
+  MSAA 1: every step 0 errors/0 warnings, 11 tests pass; click (1500, 900) → (31.75, 21.17); top-centre ray origin
+  (0, 0.173, −54.7) dir (0, 0.5, 0.866) t 63.16 → y 31.75; 0.5 s → 10 units; pool reuse; absorption after ~1.7 s;
+  laser: 646/666 absorbed, 645/667 pass at n = 2; 486/434/410 → n = 4/5/6; 121.5 → 2, 102.6 → 3 at n = 1; colours
+  rendered and looked at. All "nima buzilsa" rows measured (no material → magenta, silent; `from.normalized` → flies
+  away; `-from` → shape 190.8 units, centre in 3 frames; no transform update → frozen line but still absorbed;
+  `ray.direction` without t → clicks ignored; int division → straight line; no positionCount → 98×
+  `LineRenderer.SetPosition index out of bounds!` per photon; `==` → laser 656.1 passes; no `Checked` → 24 logs at
+  60 Hz; no `Checked = false` → reused photon passes silently). Experiments measured (tolerance 0.3: 500 nm at n = 2
+  → 4, 1500 nm at n = 3 → 4; 80 nm passes). Laser default 500 applies to the existing scene component (field
+  missing in YAML → initializer). `Edit/Duplicate` via ExecuteMenuItem did nothing in batch mode, so the
+  `OrbitLine 1` duplicate name is hedged. Checker `check04.py` (scratchpad): the 20 diffs apply in order to the
+  lesson-03 file/tests and give the verified step files. Not checked: Game view clicks in a real window (focus,
+  Retina coordinates), right click / secondary click on the Mac, Inspector GUI.
 
 Decisions so far:
 - The folder was renamed to **`Assets/AtomSim`** in `85d4b40` (was `Assets/AtomSIm`); `Assets/AtomSim.meta` was
@@ -340,33 +375,51 @@ Decisions so far:
   reference), `EnergyEv`, `OrbitRadiusNm` (not in the reference). Asmdefs: `AtomSim.Runtime` (GUID ref to
   Unity.InputSystem) and `AtomSim.Tests` (short JSON form, see Progress). Tests live in
   `Tests/Editor/HydrogenTests.cs`; later lessons add their tests there.
+- Lesson 04 decided (differs from the reference): Up/Down arrows stay (testing aid until 05's emission); left click
+  fires the n → n+1 photon (logs and refuses at n = 6, the reference fires a random photon), right click fires the
+  Inspector laser (the reference has no laser; randomness is left for 05); photons are absorbed when
+  `|pos| <= m_VisualRadius`, checked once; wave pattern has **no phase animation** (moves with the packet, like light
+  in vacuum; the reference animates `Phase`); photon shape drawn once at spawn, transform moved per frame;
+  `Photon.mat` is a scene-assigned material (the reference makes `m_BrightLine` copies in `Awake`).
+  `WavelengthToColor` is a private static in `BohrAtom2D` (make it public or move it when lesson 15's SpectrumView
+  needs it); `MaxLevel` still private. `Hydrogen` names: `GapEv`, `PhotonWavelengthNm`, `PhotonEnergyEv` (not in the
+  reference; the reference's `TransitionWavelengthNm(upper, lower)` can come in 05 for emission series).
 - `PC_RPAsset` MSAA 4x (lesson 02 step 5, 2026-12-02) so thin lines stay continuous in small Game views. The
   reference uses MSAA off + FXAA on the camera instead; the course does not follow it there (FXAA measured useless
   for the gaps). Keep later thin geometry (photon wave packets, standing waves) in mind: MSAA covers it.
 
 ## Next session: start here
 
-1. Run `git fetch`, `git status -sb`, `git log --oneline -5`. Expect the docs commit for lesson 03 (made by the user
-   on Windows), possibly the `Enable MSAA 4x` commit (`PC_RPAsset`, `m_MSAA: 4`) and the user's lesson-03 commit from
-   the Mac. If `origin/main` is ahead, ask the user to `git pull` here before editing docs (see "macOS").
-2. If the user reports lesson 03 done, review it (`git show origin/main:<path>`): `Hydrogen.cs`, both asmdefs (the
-   Runtime one was made in the Inspector: check it has the Input System GUID ref), `HydrogenTests.cs`,
-   `BohrAtom2D.cs` + `.meta` GUID still `28e8e5b1...`, scene `m_Script` unchanged. Ask what was unclear in the
-   physics part (it is the densest lesson so far) and fix the lesson where they stumbled. Still open: MSAA step 5 on
-   the Mac (lines continuous? Low Resolution Aspect Ratios / Scale?), `Cmd+Delete`, `(on metal)` shader error text,
-   decimal comma in the Mac Console, F2 vs Return rename on the Mac, Test Runner tree layout.
-3. Then write 04 Foton (read the reference `BohrAtom2D.cs` photon parts, `Hydrogen.TransitionWavelengthNm`,
-   `HcEvNm`, `WavelengthToColor`, `BalmerAlpha_Is656nm` test first). The course's `BohrAtom2D` differs from the
-   reference (scene objects, `RadiusOf`, half-life smoothing): build photons on top of the course file, not the
-   reference. Thin wave-packet lines are covered by MSAA only if the user did 02 step 5. Before running Unity, check
-   `Get-Process Unity` / command lines: the user's own GUI Editor on the project is fine (work in a scratch copy),
-   but don't collide with another Claude session's batch Editor.
-4. The scratchpad (`steps/s0..s4`, `ev/*.cs` eval scripts incl. async per-frame recorders, `check03.py`) is
-   temporary and may be gone. Re-create as needed: lesson checker = extract the lesson's code blocks (also the ones
-   indented inside list items), compare full files with verified step files, apply every ```diff block in order to
-   the previous step's file. Per-frame measurement trick that worked: `script eval` code may `await
-   System.Threading.Tasks.Task.Yield()` in a loop and sample `Time.frameCount`/positions each frame;
-   `Application.targetFrameRate = 60/165` makes batch Play frames regular. `unity command test run --mode editor
-   [--filter X]` runs EditMode tests in the batch Editor. After `unity recompile` the Pipeline server may be briefly
-   gone (exit 12): `unity status --until-ready` and retry.
+1. Run `git fetch`, `git status -sb`, `git log --oneline -5`. Expect the docs commit for lesson 04 (made by the user
+   on Windows), possibly the `Enable MSAA 4x` commit (`PC_RPAsset`, `m_MSAA: 4`) and the user's lesson-04 commit.
+   The user did lesson 03 on this Windows PC, not the Mac: ask where they work now if it matters. If `origin/main` is
+   ahead, ask the user to `git pull` here before editing docs (see "macOS").
+2. If the user reports lesson 04 done, review it: `Hydrogen.cs` (now `const` again?), `HydrogenTests.cs` (11 tests),
+   `BohrAtom2D.cs` against the lesson's step-4 file, `Materials/Photon.mat` (AdditiveLine, `_Intensity` 3), scene
+   (`m_PhotonMaterial` assigned). Ask whether clicks land where the photon starts (Game view coordinates, Retina) and
+   whether the right click worked on their machine. Ask what was unclear (light/photon theory, ray math). Still open
+   from earlier: MSAA step 5, Mac-only checks listed in the 2026-12-02/03 entries.
+3. Then write 05 Nurlanish va spektr: spontaneous emission after a random lifetime (exponential: reference
+   `NextLifetime() = -mean·ln(1 − u) + 0.25`, `m_MeanLifetime` 1.4, decay to a random lower level), emitted photon in a
+   random direction (`Emitted` flag: not absorbable), series names (`SeriesName`: Layman/Balmer/Pashen/...),
+   `Hydrogen.TransitionWavelengthNm` + reference test `BalmerAlpha_Is656nm` (656.1 ± 0.5, 121.5 ± 0.3), de Broglie
+   standing wave (`UpdateStandingWave`: n wavelengths around the orbit, 360 points), C# `event Action<PhotonEvent>`.
+   Read the reference parts first; build on the course file (step-4 file of lesson 04), whose structure differs
+   (see "Lesson 04 decided"). Decide whether the Up/Down arrows go away once emission exists. Before running Unity,
+   check `Get-CimInstance Win32_Process` command lines: the user's GUI Editor on the project is fine (work in a
+   scratch copy), but don't collide with another Claude session's batch Editor.
+4. The scratchpad (`l4/steps/s1..s4`, `l4/ev/*.cs` + `run.sh`/`brk.sh`, `check04.py`) is temporary and may be gone.
+   Re-create as needed. Lesson checker = substitute `@@FILE step/file@@` placeholders in a source .md with verified
+   step files, extract code blocks (also indented ones), apply every ```diff block in order to the previous step's
+   file and compare. Input simulation that worked in batch Play mode: `InputSystem.settings.backgroundBehavior =
+   IgnoreFocus`, `editorInputBehaviorInPlayMode = AllDeviceInputAlwaysGoesToGameView` (set before entering Play),
+   `Mouse.current ?? InputSystem.AddDevice<Mouse>()`, `QueueStateEvent(mouse, new MouseState { position = p
+   }.WithButton(MouseButton.Left, true))`, release two frames later; with `cam.targetTexture` = 1920×1080 RT set,
+   `ScreenPointToRay` uses the RT size, so pixel coordinates are RT pixels. `script eval` code may `await` a helper
+   that waits until `Time.frameCount` advanced; `Application.targetFrameRate = 60` makes frames regular. Private
+   fields are read/set via reflection (`GetField("m_Level", NonPublic | Instance)`). Breakage harness: copy the step
+   file with one replacement, `recompile`, enter Play, run a scenario, count console messages. The Bash tool turned
+   `'\\n'` inside a heredoc into `'\n'`: use `chr(92)` in Python instead. `unity command test run --mode editor`
+   runs EditMode tests. After `unity recompile` the Pipeline server may be briefly gone: `unity status
+   --until-ready` and retry.
 5. Keep this section current: rewrite it at the end of every session so the next one knows where to start.
