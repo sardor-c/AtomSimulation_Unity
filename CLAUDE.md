@@ -14,7 +14,10 @@ cross-machine memory (it travels through GitHub).
   however basic (vector, sin/cos, radian, force, energy, probability, integral as a sum): an everyday example,
   small numbers worked by hand, then where it is in the code. No unexplained notation; avoid Greek letters and
   calculus symbols, or introduce each one in words first.
-- Learning Unity from scratch. Writes code in **JetBrains Rider** (2026.3 installed; `com.unity.ide.rider` 3.1.0).
+- Learning Unity from scratch. Lessons 00–04 say **JetBrains Rider** (2026.3 installed on this PC;
+  `com.unity.ide.rider` 3.1.0). **On 2026-12-06 the user said they use VS Code as their editor**; the video scripts
+  were switched to VS Code. Lessons 00–04 still say Rider: the user was asked whether to switch them too (record
+  the answer here).
 - Windows PC (RTX 3060, i5-12400F, 165 Hz monitor) and a MacBook (used in the OpenGL course). **On 2026-11-26 the
   user said they want to continue this course on the MacBook** (see "macOS" below). Answered 2026-11-28: the Mac is
   a **MacBook Pro with M1 Pro** (Apple silicon; that model has a 120 Hz ProMotion display, not measured). **All
@@ -28,6 +31,7 @@ cross-machine memory (it travels through GitHub).
 1. **The user does 100% of the project work themselves**: every editor action (scenes, GameObjects, materials,
    settings), every script, shader, asmdef, `.gitignore`, git commands. Claude writes only:
    - lessons: `docs/NN-topic.md` (Uzbek), listed in `docs/README.md` (table of contents);
+   - YouTube video scripts: `docs/video/` (user's request 2026-12-06, see "YouTube video scripts" below);
    - this `CLAUDE.md`.
    Do NOT create or edit `Assets/`, `Packages/`, `ProjectSettings/`. Exception, on the user's request: Claude created
    the empty project itself on 2026-11-22 (`unity projects create AtomSimulation_Scratch --template 3d --no-cloud`,
@@ -211,6 +215,48 @@ Part V — UI and wrap-up
 - 15 Bor paneli va spektr: level list, Painter2D SpectrumView, transition events.
 - 16 Yakun: standalone build, all tests, Profiler, next ideas.
 
+## YouTube video scripts (started 2026-12-06)
+
+The user wants to publish the course as a YouTube video series: they film themselves (face camera) and the MacBook
+screen separately, then edit. Claude writes the scripts in `docs/video/` (the user asked for a separate folder in
+`docs`): `README.md` (episode table, how to read a script, one-time Mac recording setup, editing rules, Shorts
+ideas) and one file per lesson, `NN-<same slug as the lesson>.md`. Decisions:
+
+- One script per lesson, split into parts A, B, C, ... of 8–20 min; each part works as a separate video or as a
+  chapter of one long video (the user has not chosen). Each part = numbered beats with **KADR** (KAMERA / EKRAN /
+  EKRAN + KAMERA / GRAFIKA / QO'L = props filmed from above), **AMAL**, **MATN** (spoken Uzbek, "siz" to the viewer,
+  numbers/formulas/definitions must stay exact, `<ekrandagi son>` placeholders where the Mac shows its own value),
+  **MONTAJ**, rough duration. Each file ends with a graphics list (`G0N-k`, with the lesson section it comes from)
+  and a YouTube block (title, description, chapters, thumbnail idea).
+- Content comes from the verified lessons, nothing new is claimed; Claude-only parts (reviews of the user's work,
+  "men o'lchadim" voice, `CLAUDE.md`/`docs`/`com.unity.pipeline`) are left out. Mac first: Cmd shortcuts,
+  `Unity → Settings...`, Windows differences said in one sentence where they matter.
+- The video is recorded in a **new project** `~/dev/YouTube/AtomSimulation` (Unity Hub → New project → Universal 3D,
+  6000.6.11f1) with its own GitHub repo `AtomSimulation` for viewers, one commit per video (`Video NN: ...`). The
+  course project is not touched. `.editorconfig` is copied in before video 01; all video code is K&R (video 01
+  converts lesson 01's Allman code; same code otherwise).
+- Video 01 hand-worked examples use 60 Hz (dt 0.0167, angle 1.0 → 1.04, (2.025, 3.450)) and 120 Hz instead of
+  165 Hz; FPS table 60/120/500 (144/288/1200 rad/s, 23/46/191 turns). Video 01 reorders lesson 01 step 5: part D ends
+  with "n = 5 leaves the screen" at camera −30, part E (FOV) derives and sets −55; the frustum side view comes first
+  in E. Video 02 does not repeat code (identical to the lesson, already K&R): beats point to lesson sections; adds
+  optional "break it" demos taken from the lesson's measured table (no material → magenta, missing `;` → shader
+  error on the next line, `uv` without `×2−1` → quarter circle).
+- Not verified anywhere: the Unity Hub "New project" window on the Mac (template name, Unity Cloud / Version Control
+  toggles, button names: video 00 B1 tells the user to read them off a dry run), Hierarchy rename/delete keys on the
+  Mac, whether a Hub-created 6000.6.11 Universal 3D project has MSAA Disabled and the same Enter Play Mode setting as
+  the course project had at creation (video 02 prep and video 00 B7 say to look).
+- **Videos use VS Code, not Rider** (the user said on 2026-12-06 that VS Code is their editor). Facts used, read from
+  `com.unity.ide.visualstudio` 2.0.28 source and Microsoft's "Unity Development with VS Code" page: package
+  "Visual Studio Editor" (≥ 2.0.20; the old "Visual Studio Code Editor" package is unmaintained), VS Code extension
+  "Unity" by Microsoft (`visualstudiotoolsforunity.vstuc`, pulls in C# + C# Dev Kit), External Tools → Visual Studio
+  Code → Regenerate project files, Assets → Open C# Project; Unity writes `<Project>.slnx` + `.csproj` and a
+  `.vscode/` folder (`settings.json` hides `*.meta`, scenes, `.mat`/`.asset`, `Library/` etc. via `files.exclude`;
+  `launch.json` "Attach to Unity"; `extensions.json`). Video 00 `.gitignore` narration covers `.vscode`, `*.csproj`,
+  `*.slnx`. Hedged in the scripts (dry run decides): .NET SDK / sign-in prompts of C# Dev Kit, the Solution Explorer
+  view, analyzer UNT0033 "Incorrect message case" showing on `void update()` (video 01 B6; drop the sentence if
+  nothing shows), `.shader` highlighting (video 02 prep: maybe plain text, a ShaderLab/HLSL extension is optional),
+  Format Document Shift+Option+F applying `.editorconfig` braces.
+
 ## Progress
 
 Update this at the end of every session.
@@ -344,6 +390,18 @@ Update this at the end of every session.
   `OrbitLine 1` duplicate name is hedged. Checker `check04.py` (scratchpad): the 20 diffs apply in order to the
   lesson-03 file/tests and give the verified step files. Not checked: Game view clicks in a real window (focus,
   Retina coordinates), right click / secondary click on the Mac, Inspector GUI.
+- 2026-12-06 (Windows PC): git clean at `22a2e3e` (04 written). The user did not report lesson 04; instead they asked
+  for YouTube video scripts for the course "up to lesson 02" (taken as 00, 01 and 02), to be stored in a separate
+  folder in `docs`. Wrote `docs/video/README.md`, `00-muhit-va-loyiha.md` (3 parts, ~35–40 min),
+  `01-birinchi-skript.md` (5 parts, ~75–85 min), `02-yoruglik-chizamiz.md` (5 parts, ~75–85 min) and a link in
+  `docs/README.md`; decisions in "YouTube video scripts". Unity was not run (scripts reuse verified lesson facts;
+  the 60/120 Hz numbers were computed in Python). Found: `ProjectSettings/EditorSettings.asset` has
+  `m_EnterPlayModeOptions: 3` (domain **and** scene reload off, "Do not reload Domain or Scene") since the user's
+  `85d4b40`; it was 1 at project creation. Lesson 00 still says "Reload Scene only"; matters once a lesson relies on
+  scene reload. Not committed (the user commits docs).
+  Later the same day the user said they use **VS Code**, not Rider: all Rider places in `docs/video/` were rewritten
+  for VS Code (video 00 part C now "VS Code, o'z sahnamiz va GitHub", C1–C12 with a new C2 for the extension; see
+  "YouTube video scripts" for the facts and hedges). Lessons 00–04 were not changed (the user was asked).
 
 Decisions so far:
 - The folder was renamed to **`Assets/AtomSim`** in `85d4b40` (was `Assets/AtomSIm`); `Assets/AtomSim.meta` was
@@ -390,8 +448,16 @@ Decisions so far:
 
 ## Next session: start here
 
-1. Run `git fetch`, `git status -sb`, `git log --oneline -5`. Expect the docs commit for lesson 04 (made by the user
-   on Windows), possibly the `Enable MSAA 4x` commit (`PC_RPAsset`, `m_MSAA: 4`) and the user's lesson-04 commit.
+0. Two tracks are open: the course (lesson 04 written, not reported done) and the YouTube scripts (00–02 written in
+   `docs/video/`). Ask which one the user continues. For scripts: ask what they found in the dry run / recording
+   (Hub window, Mac keys, lengths, what read badly aloud, the VS Code hedges: UNT0033, shader colours, C# Dev Kit
+   prompts) and fix the scripts; write the next script (03) only when asked, from lesson 03 the same way (read
+   "YouTube video scripts" first; VS Code, not Rider). If the user answered that lessons should say VS Code too,
+   rewrite the Rider parts of lessons 00–04 (00 §Rider setup, `.gitignore` notes, "Rider'da oching" lines) and
+   use VS Code in lesson 05 onwards.
+1. Run `git fetch`, `git status -sb`, `git log --oneline -5`. Expect the docs commits for lesson 04 and for
+   `docs/video/` (made by the user on Windows), possibly the `Enable MSAA 4x` commit (`PC_RPAsset`, `m_MSAA: 4`) and
+   the user's lesson-04 commit.
    The user did lesson 03 on this Windows PC, not the Mac: ask where they work now if it matters. If `origin/main` is
    ahead, ask the user to `git pull` here before editing docs (see "macOS").
 2. If the user reports lesson 04 done, review it: `Hydrogen.cs` (now `const` again?), `HydrogenTests.cs` (11 tests),

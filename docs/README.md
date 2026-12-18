@@ -58,3 +58,8 @@ davomida o'zgarishi mumkin. Har bir dars siz oldingisini tugatganingizdan keyin 
 | 14 | UI Toolkit: boshqaruv paneli | reja |
 | 15 | Bor paneli va spektr | reja |
 | 16 | Yakun: build, testlar, Profiler | reja |
+
+## YouTube videolari
+
+Kursning video versiyasi uchun ssenariylar (kadrlar, ekrandagi ishlar va aytiladigan matn):
+[video/README.md](video/README.md). Hozircha 00, 01 va 02-darslar uchun.

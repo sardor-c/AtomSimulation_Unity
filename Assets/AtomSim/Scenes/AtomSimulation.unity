@@ -445,6 +445,7 @@ MonoBehaviour:
   m_LineMaterial: {fileID: 2100000, guid: b7ffd86ff09dd41719d5d91e15ab40ee, type: 2}
   m_LevelSpacing: 4
   m_AngularSpeed: 2.4
+  m_RadiusHalfLife: 0.1
   m_OrbitColor: {r: 0.45, g: 0.5, b: 0.62, a: 0.35}
   m_CurrentOrbitColor: {r: 0.25, g: 0.75, b: 1, a: 0.9}
 --- !u!1 &1925060970
