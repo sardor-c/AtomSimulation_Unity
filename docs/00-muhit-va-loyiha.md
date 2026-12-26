@@ -1,12 +1,12 @@
-# 00. Muhit va loyiha: Unity, Rider va Git
+# 00. Muhit va loyiha: Unity, VS Code va Git
 
 ## Bu darsda nima qilamiz va nega aynan hozir
 
 Bu darsda atom ham, fizika ham yo'q. Natija bitta: Unity loyihasini ochasiz, uning qanday tuzilganini tushunasiz,
-Rider'ni ulaysiz, o'z sahnangizni yaratasiz va hammasini Git orqali GitHub'ga yuklaysiz.
+VS Code'ni ulaysiz, o'z sahnangizni yaratasiz va hammasini Git orqali GitHub'ga yuklaysiz.
 
 Kurs shundan boshlanishining sababi oddiy: keyingi darslarning hammasi shu poydevor ustida turadi. Elektron
-aylanmasa yoki shader qora chiqsa, sababni kod va fizikadan qidiramiz. Shu paytda "Rider skriptni ochmayapti",
+aylanmasa yoki shader qora chiqsa, sababni kod va fizikadan qidiramiz. Shu paytda "VS Code skriptni ochmayapti",
 "fayl qayoqqadir yo'qoldi" yoki "boshqa kompyuterda skript topilmadi" degan muammolar aralashib ketmasligi kerak.
 
 Loyihani men siz uchun yaratib qo'ydim (Unity 6000.6.9f1, URP shabloni, yonidagi `AtomSimulation` bilan bir xil
@@ -46,7 +46,7 @@ o'tmang: xato aynan shu qadamda qilingan bir necha ishda.
 | 1 | Unity nima, loyihani ochamiz | Editor ochiladi |
 | 2 | Loyiha papkalarini o'rganamiz | qaysi fayl nimaga kerakligini bilasiz |
 | 3 | Editor oynalari va Play rejimi | namunaviy sahnani Play'da ko'rasiz |
-| 4 | Rider'ni ulaymiz | skript ikki marta bosilganda Rider'da ochiladi |
+| 4 | VS Code'ni ulaymiz | skript ikki marta bosilganda VS Code'da ochiladi |
 | 5 | O'z sahnamizni yaratamiz | Play'da deyarli qora "kosmos" |
 | 6 | Git va GitHub | loyiha GitHub'da |
 
@@ -206,7 +206,8 @@ Unity'ning ko'p qismi alohida **paket** (package) bo'lib keladi. Qaysi paketlar 
 |---|---|
 | `com.unity.render-pipelines.universal` 17.6.0 | URP: sahnani rasmga aylantiruvchi tizim (3-qadamda) |
 | `com.unity.inputsystem` 1.20.1 | klaviatura va sichqonchani o'qish (01-darsda) |
-| `com.unity.ide.rider` 3.1.0 | Unity va Rider orasidagi ko'prik (4-qadamda) |
+| `com.unity.ide.visualstudio` 2.0.28 | Unity va VS Code orasidagi ko'prik (4-qadamda). Nomi Package Manager'da **Visual Studio Editor** |
+| `com.unity.ide.rider` 3.1.0 | xuddi shunday ko'prik, JetBrains Rider muharriri uchun (bizga kerak emas, zarari yo'q) |
 | `com.unity.ugui` | eski UI tizimi (biz yangisini, UI Toolkit'ni ishlatamiz, 14-dars) |
 | `com.unity.cinemachine` | murakkab kameralar uchun (bizga kerak emas, zarari yo'q) |
 | `com.unity.pipeline` | Claude Code'ga ochiq Editor'ga ulanib, ishingizni tekshirishga imkon beradi |
@@ -256,7 +257,7 @@ Bularning hech biri Git'ga kirmaydi.
 ### 2.6. `.csproj`, `.slnx` va `.vscode`
 
 Loyiha ildizida `Assembly-CSharp.csproj`, `Assembly-CSharp-Editor.csproj` va `AtomSimulation_Scratch.slnx` bor.
-Bular Rider (yoki Visual Studio) uchun: "qaysi `.cs` fayllar bor, ular qaysi kutubxonalarni ko'radi". Ularni
+Bular VS Code (yoki boshqa C# muharriri) uchun: "qaysi `.cs` fayllar bor, ular qaysi kutubxonalarni ko'radi". Ularni
 **Unity o'zi yaratadi** va har safar skript qo'shilganda qayta yozadi. Qo'lda tahrirlamang: o'zgarishingiz keyingi
 safar o'chib ketadi. `.vscode` papkasi esa VS Code uchun xuddi shunday sozlamalar. Bular ham Git'ga kirmaydi.
 
@@ -339,42 +340,50 @@ URP bilan yaqinroq tanishamiz.
 4. Game oynasi yuqorisidagi **Stats** tugmasini bosing: soniyadagi kadrlar soni (FPS) va boshqa raqamlar chiqadi.
 5. Yana **Play** ni bosib, rejimdan chiqing.
 
-## 4-qadam. Rider'ni ulash
+## 4-qadam. VS Code'ni ulash
 
-### 4.1. Nega Unity'ning o'zida emas, Rider'da
+### 4.1. Nega Unity'ning o'zida emas, VS Code'da
 
 Unity'da kod muharriri yo'q. Skript oddiy `.cs` matn fayli, uni istalgan dasturda yozish mumkin. Lekin yaxshi
 muharrir juda ko'p narsada yordam beradi: nomni yozishni boshlasangiz, davomini taklif qiladi; xatoni Unity'ga
 qaytmasdan qizil chiziq bilan ko'rsatadi; funksiya qayerda ishlatilganini topadi.
 
-**Rider** Unity'ni ayniqsa yaxshi biladi: `Update` kabi Unity chaqiradigan funksiyalarni alohida belgi bilan
-ko'rsatadi, Inspector'da qanday qiymat turganini kod yonida yozadi, Play'ni o'zidan boshqarishga va kodni
-qadamma-qadam bajarib kuzatishga (debug) imkon beradi.
+**Visual Studio Code** (qisqasi VS Code) bepul va Windows'da ham, Mac'da ham bir xil ishlaydi. O'zi oddiy matn
+muharriri, C# va Unity'ni **kengaytmalar** (extensions) orqali o'rganadi. Microsoft'ning **Unity** kengaytmasi Unity'ga
+xos narsalarni qo'shadi, masalan kodni qadamma-qadam bajarib kuzatishni (debug, 01-darsning 1-tajribasi).
 
-Ikkalasini `com.unity.ide.rider` paketi bog'laydi. Unity Rider'ga qaysi fayllar borligini aytadi (`.csproj` va
-`.slnx` orqali), Rider esa Unity bilan doimiy aloqada turadi.
+Unity tomonidan ikkalasini `com.unity.ide.visualstudio` paketi bog'laydi, u loyihada bor. Nomida "visualstudio"
+bo'lsa ham, VS Code uchun ham shu paket ishlaydi. U muharrirga qaysi fayllar borligini `.csproj` va `.slnx` orqali
+aytadi.
 
 ### 4.2. Amal
 
-1. **Edit → Preferences... → External Tools**.
-2. **External Script Editor** ro'yxatidan Rider'ni tanlang (kompyuteringizda `Rider 2026.3...` deb turadi).
-3. Pastdagi **Regenerate project files** tugmasini bir marta bosing. Unity `.csproj` va `.slnx` fayllarini
-   qaytadan yozadi.
-4. Preferences oynasini yoping.
-5. **Assets → Open C# Project**. Rider ochiladi va `AtomSimulation_Scratch.slnx` ni yuklaydi.
+1. VS Code o'rnatilmagan bo'lsa, [code.visualstudio.com](https://code.visualstudio.com) dan o'rnating.
+2. VS Code'da chapdagi **Extensions** oynasini oching (**Ctrl+Shift+X**, Mac: **Cmd+Shift+X**), qidiruvga `Unity`
+   yozing. Nashriyotchisi **Microsoft** bo'lgan **Unity** kengaytmasini tanlab, **Install** ni bosing. U o'zi bilan
+   **C#** va **C# Dev Kit** kengaytmalarini ham o'rnatadi.
+3. Unity'da **Edit → Preferences... → External Tools** (Mac: **Unity → Settings... → External Tools**).
+4. **External Script Editor** ro'yxatidan **Visual Studio Code** ni tanlang.
+5. Pastdagi **Regenerate project files** tugmasini bir marta bosing. Unity `.csproj` va `.slnx` fayllarini
+   qaytadan yozadi. Oynani yoping.
+6. **Assets → Open C# Project**. VS Code loyiha papkasini ochadi. Papka mualliflariga ishonasizmi deb so'rasa, "ha" deng:
+   bu sizning loyihangiz.
 
-Rider birinchi marta loyihani "indekslaydi" (barcha kutubxonalarni o'qib chiqadi), bu bir-ikki daqiqa olishi mumkin.
+C# kengaytmasi birinchi marta loyihani o'qib chiqadi, bu biroz vaqt olishi mumkin.
+
+**`.vscode` papkasi.** Unity loyiha ildizida shu papkani ham yaratadi: VS Code'ning shu loyihadagi sozlamalari. Ular
+ichida **yashiriladigan** fayllar ro'yxati bor (`files.exclude`): `.meta`, `.unity`, `.mat`, `.asset`, `ProjectSettings`,
+`Library` va boshqalar VS Code'ning Explorer oynasida ko'rinmaydi. Ular yo'qolmagan, diskda va Git'da turibdi. Kod
+yozishga ular kerak emas, shuning uchun yashirilgan.
 
 ### 4.3. Ishga tushirib ko'ring
 
-- Rider'ning pastki o'ng burchagida (status bar) Unity belgisi bor. Uning ustiga sichqonchani olib borsangiz,
-  Unity Editor bilan ulangani yoziladi.
-- Rider'da chapdagi oynada (Explorer) **Unity** ko'rinishini tanlasangiz, `Assets`, `Packages` va boshqa
-  papkalar Unity'dagidek ko'rinadi.
-- Unity'da Project oynasida `Assets/TutorialInfo/Readme.cs` ni ikki marta bosing: fayl Unity'da emas, Rider'da
-  ochilishi kerak. Ochilgan faylni o'zgartirmasdan yoping.
+- VS Code'ning Explorer oynasida `Assets` va `Packages` papkalari ko'rinadi, `.meta` fayllar esa yo'q.
+- Unity'da Project oynasida `Assets/TutorialInfo/Readme.cs` ni ikki marta bosing: fayl VS Code'da ochilishi kerak.
+  Ochilgan faylni o'zgartirmasdan yoping. (Bu papkani keyinroq o'chirgan bo'lsangiz, istalgan boshqa `.cs` faylda
+  sinang.)
 
-Shu paytdan boshlab skriptlarni Rider'da yozasiz, Unity esa saqlangan faylni o'zi sezadi va kompilyatsiya qiladi
+Shu paytdan boshlab skriptlarni VS Code'da yozasiz, Unity esa saqlangan faylni o'zi sezadi va kompilyatsiya qiladi
 (Unity oynasiga qaytganingizda pastki o'ng burchakda aylanayotgan belgi ko'rinadi).
 
 ## 5-qadam. O'z sahnamiz
@@ -402,7 +411,7 @@ Hozircha faqat `Scenes` kerak. Qolganlarini kerak bo'lgan darsda yaratamiz.
 **Sahna** (scene) bu bitta "dunyo": unda qaysi obyektlar borligi, ular qayerda turgani va qanday sozlangani.
 O'yinlarda har bir bosqich odatda alohida sahna bo'ladi. Bizga bitta sahna yetadi.
 
-Sahna `.unity` kengaytmali matn fayli (YAML formatida). Uni Rider'da ochib ko'rishingiz mumkin, lekin qo'lda
+Sahna `.unity` kengaytmali matn fayli (YAML formatida). Uni VS Code'da ochib ko'rishingiz mumkin, lekin qo'lda
 tahrirlamaymiz: buni Editor qiladi.
 
 ### 5.3. Amal: papka va sahna
@@ -470,8 +479,8 @@ va shaxsiy sozlamalar kirmaydi. 2-qadamda ko'rdik: Unity loyihasida qayta yarati
 ### 6.2. `.gitignore`
 
 Loyiha ildizida (`C:\dev\UNITY\AtomSimulation_Scratch`) `.gitignore` faylini yarating. Fayl nomi nuqta bilan
-boshlanadi va kengaytmasi yo'q. Uni Rider'da yaratish qulay: Explorer oynasida **File System** ko'rinishini
-tanlang, loyiha ildizi ustida o'ng tugma → **Add → File**.
+boshlanadi va kengaytmasi yo'q. Uni VS Code'da yaratish qulay: **Explorer** oynasida loyiha
+nomining yonidagi **New File...** tugmasini bosing (hech qaysi papka tanlanmagan bo'lsin) va `.gitignore` deb yozing.
 
 ```gitignore
 # Unity qayta yaratadigan papkalar
@@ -510,7 +519,8 @@ katta-kichikligi farq qilmaydi, boshqa tizimlarda farq qiladi, shuning uchun ikk
 **`Temp`, `Obj`, `Logs`, `UserSettings`, `MemoryCaptures`, `Recordings`**: 2.5-bo'limdagi kabi Unity yaratadigan
 papkalar. `Build`/`Builds` 16-darsda tayyor `.exe` tushadigan joy.
 
-**`.vs/`, `.vscode/`, `.idea/`**: Visual Studio, VS Code va Rider'ning shaxsiy sozlamalari.
+**`.vs/`, `.vscode/`, `.idea/`**: Visual Studio, VS Code va JetBrains muharrirlarining sozlamalari. `.vscode` ni
+Unity o'zi yaratadi (4.2-bo'lim).
 
 **`*.csproj`, `*.sln`, `*.slnx`**: 2.6-bo'limda ko'rdik, Unity ularni o'zi yaratadi. `*` "istalgan nom" degani.
 
@@ -520,7 +530,7 @@ papkalar. `Build`/`Builds` 16-darsda tayyor `.exe` tushadigan joy.
 
 ### 6.3. Repo yaratish va birinchi commit
 
-Rider'ning pastidagi **Terminal** oynasini oching (yoki PowerShell'da loyiha papkasiga o'ting) va:
+VS Code'da **Terminal → New Terminal** ni oching (yoki PowerShell'da loyiha papkasiga o'ting) va:
 
 ```
 git init -b main
@@ -571,8 +581,9 @@ oxirida `git add .`, `git commit`, `git push`.
 
 ## Ixtiyoriy tajribalar
 
-1. `Assets/AtomSim/Scenes/AtomSimulation.unity` ni Rider'da oching (Rider'da faylni oching, Unity'da emas: Unity
-   sahnani ochadi). `Main Camera` va `m_BackGroundColor` qatorlarini toping. Siz Inspector'da tanlagan `020204`
+1. `Assets/AtomSim/Scenes/AtomSimulation.unity` ni VS Code'da oching: **File → Open File...** (Mac: **File → Open...**)
+   orqali, chunki VS Code'ning Explorer oynasida sahna fayllari yashirilgan (4.2-bo'lim). Unity'da ikki marta bossangiz,
+   Unity sahnaning o'zini ochadi. `Main Camera` va `m_BackGroundColor` qatorlarini toping. Siz Inspector'da tanlagan `020204`
    rang bu yerda `0..1` oralig'idagi sonlar bilan yozilgan: `2 / 255 = 0.0078`. Hech narsani o'zgartirmay yoping.
 2. Shablonning tanishtiruv sahifasi endi kerak emas. Project oynasida `Assets/TutorialInfo` papkasini va
    `Assets/Readme` faylini tanlab, **Delete** bilan o'chiring. Unity `.meta` fayllarni o'zi o'chiradi. Keyin

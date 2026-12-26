@@ -40,7 +40,7 @@ Assets/AtomSim/
 | 4 | Sozlanadigan qiymatlar: radius va tezlik Inspector'da | Play paytida sozlash |
 | 5 | Klaviatura: orbitani almashtiramiz | strelkalar bilan n = 1..6 |
 
-Har bir qadamdan keyin **Play** ni bosib tekshirasiz. Kod Rider'da yoziladi, faylni saqlab Unity oynasiga
+Har bir qadamdan keyin **Play** ni bosib tekshirasiz. Kod VS Code'da yoziladi, faylni saqlab Unity oynasiga
 qaytganingizda Unity uni o'zi kompilyatsiya qiladi. Kod qanday ko'rsatilishi (yangi fayl to'liq, o'zgarish diff
 bilan, har qadamdan keyin yashirin blokda to'liq fayl) 00-darsning boshida tushuntirilgan.
 
@@ -317,8 +317,8 @@ funksiyalar yozamiz, Unity esa ularni kerakli paytda chaqiradi:
 
 Bu darsda ikkitasi kerak: `Start` va `Update`. Unity bu funksiyalarni **nomi bo'yicha** topadi, shuning uchun nom
 harfma-harf to'g'ri bo'lishi shart. `update` (kichik harf bilan) deb yozsangiz, xato ham, ogohlantirish ham
-chiqmaydi, funksiya esa hech qachon chaqirilmaydi. Buni sinab ko'rdim: elektron joyidan qimirlamadi. Rider bu yerda
-yordam beradi: to'g'ri yozilgan Unity funksiyalari yonida Unity belgisi turadi.
+chiqmaydi, funksiya esa hech qachon chaqirilmaydi. Buni sinab ko'rdim: elektron joyidan qimirlamadi. Shuning uchun bu
+nomlarni yozganda har bir harfni, ayniqsa birinchi katta harfni tekshiring.
 
 `public` yozish shart emas: Unity funksiyani `private` bo'lsa ham topadi. C# da `public` yozilmagan narsa avtomatik
 `private`, ya'ni faqat shu class ichida ko'rinadi.
@@ -346,7 +346,7 @@ necha soniya o'tdi". 165 Hz monitorda bu taxminan `1 / 165 = 0.00606` soniya, 60
    aynan shu paytda fayl nomidan oladi. Avval `NewMonoBehaviourScript` deb yaratib, keyin faylni qayta nomlasangiz,
    ichidagi class nomi eskicha (`NewMonoBehaviourScript`) qoladi. Biz baribir hamma matnni almashtiramiz, lekin buni
    bilib qo'ying.
-4. Faylni ikki marta bosing: Rider'da ochiladi. Unity yozgan namunaviy matnni to'liq o'chirib, quyidagini yozing.
+4. Faylni ikki marta bosing: VS Code'da ochiladi. Unity yozgan namunaviy matnni to'liq o'chirib, quyidagini yozing.
 
 **`Assets/AtomSim/Runtime/Bohr/ElectronOrbit.cs`** (yangi fayl):
 
@@ -1163,7 +1163,7 @@ Fayl boshi, maydonlar:
          void Start()
 ```
 
-`///` bilan boshlangan qatorlar **hujjat izohi**: Rider class nomi ustiga sichqoncha olib borganingizda shu matnni
+`///` bilan boshlangan qatorlar **hujjat izohi**: VS Code class nomi ustiga sichqoncha olib borganingizda shu matnni
 ko'rsatadi. Kodga ta'sir qilmaydi.
 
 `Update` va ikkita yangi funksiya (`Update`ning yopuvchi `}` qavsidan keyin, classning oxirigacha):
@@ -1316,7 +1316,7 @@ Birinchi to'rt qatorni Unity'da ishga tushirib ko'rdim, qolganlari kodning o'zid
 | `Mathf.Cos(90)` deb gradus berilgan | 90 radianning kosinusi `-0.448` olinadi, nuqta noto'g'ri joyga tushadi | yo'q |
 
 Uchinchi qator eng xavflisi: xato yo'q, ogohlantirish yo'q, shunchaki hech narsa ishlamaydi. Bunday paytda birinchi
-tekshiradigan narsa: Rider'da funksiya yonida Unity belgisi bormi.
+tekshiradigan narsa: funksiya nomi harfma-harf `Update` (yoki `Start`) mi.
 
 ## Git
 
@@ -1334,12 +1334,12 @@ fayllar, shuningdek yangi papkalarning `.meta` fayllari (`Runtime.meta`, `Bohr.m
 
 ## Ixtiyoriy tajribalar
 
-1. **Debug qilish.** Rider'da `SetLevel` ichidagi `m_Level = ...` qatorining chap chetini bosib, qizil nuqta
-   (*breakpoint*) qo'ying. Rider tepasidagi ishga tushirish ro'yxatidan **Attach to Unity Editor** ni tanlab, yonidagi
-   qo'ng'iz (Debug) tugmasini bosing. Unity'da Play, Game oynasiga bosing va yuqori strelkani bosing: Unity to'xtaydi,
-   Rider esa shu qatorda `level` va `m_Level` qiymatlarini ko'rsatadi. Pastdagi Debug oynasidagi **Step Over**
-   tugmasi bilan keyingi qatorga o'ting, **Resume** bilan davom ettiring. Keyin breakpoint'ni olib tashlab, qizil
-   kvadrat (Stop) bilan ulanishni uzing.
+1. **Debug qilish.** VS Code'da `SetLevel` ichidagi `m_Level = ...` qatorining chap chetini bosib, qizil nuqta
+   (*breakpoint*) qo'ying. Chapdagi **Run and Debug** oynasini oching (**Ctrl+Shift+D**, Mac: **Cmd+Shift+D**), tepadagi ro'yxatdan
+   **Attach to Unity** ni tanlab, yashil uchburchakni bosing (yoki **F5**). Unity'da Play, Game oynasiga bosing va yuqori
+   strelkani bosing: Unity to'xtaydi, VS Code esa shu qatorda `level` va `m_Level` qiymatlarini ko'rsatadi. Tepada paydo
+   bo'lgan paneldagi **Step Over** (F10) bilan keyingi qatorga o'ting, **Continue** (F5) bilan davom ettiring. Keyin
+   breakpoint'ni olib tashlab, paneldagi **Disconnect** (yoki **Stop**) bilan ulanishni uzing.
 2. `Atom`ning Rotation `z` ni `30` qiling va Play. Elektron o'sha doirada aylanadi, faqat boshlanish nuqtasi 30° ga
    burilgan: `localPosition` otaning burilishini ham hisobga oladi. Keyin Rotation `x` ni `60` qiling: doira
    kameradan qaraganda ellipsga aylanadi, chunki endi uni qiya ko'ryapmiz. Sinab bo'lgach, `(0, 0, 0)` ga qaytaring.

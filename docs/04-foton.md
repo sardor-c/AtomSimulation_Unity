@@ -74,13 +74,10 @@ Fayllaringizni ko'rib chiqdim:
   error CS0131: The left-hand side of an assignment must be a variable, property or indexer
   ```
 
-  (Unity'da tekshirdim.) 1-qadamda `Hydrogen.cs` to'liq almashtiriladi, `const` o'z-o'zidan qaytadi. Izohlardagi
-  "eneggiya", "orbitanig" xatolari ham ketadi.
+  (Unity'da tekshirdim.) **Yangilandi (2026-12-26):** siz buni allaqachon `const` ga tuzatgansiz.
 
-**02-darsning 5-qadami (MSAA) haqida.** GitHub'dagi loyihada `PC_RPAsset` ichida hali ham `m_MSAA: 1` (MSAA o'chiq).
-Bu darsdagi fotonlar ingichka (0.1 birlik) va to'lqinsimon chiziqlar. Game view kichik bo'lsa, ular uzuq-uzuq
-ko'rinadi (02-dars, 5-qadamda o'lchangan). 5-qadamni hali qilmagan bo'lsangiz, shu darsdan oldin qiling va alohida
-commit qiling.
+**02-darsning 5-qadami (MSAA) haqida.** U bajarilgan: loyihada `PC_RPAsset` ichida `m_MSAA: 4`. Bu darsdagi fotonlar
+ingichka (0.1 birlik) va to'lqinsimon chiziqlar, MSAA ularni kichik Game view'da ham uzluksiz ko'rsatadi.
 
 ## 1-qadam. Yorug'lik va foton
 
@@ -380,7 +377,7 @@ namespace AtomSim.Physics {
 
 ### 1.8. Amal
 
-1. Rider'da `Hydrogen.cs` ni oching, hammasini belgilang (**Ctrl+A**, Mac: **Cmd+A**) va 1.7-bo'limdagi matn bilan
+1. VS Code'da `Hydrogen.cs` ni oching, hammasini belgilang (**Ctrl+A**, Mac: **Cmd+A**) va 1.7-bo'limdagi matn bilan
    almashtiring. Saqlang.
 2. `BohrAtom2D.cs` va `HydrogenTests.cs` ga o'zgarishlarni kiriting, saqlang.
 3. Unity'ga qayting, kompilyatsiya tugashini kuting. Console'da qizil xato bo'lmasligi kerak.
@@ -2230,9 +2227,6 @@ git push
 - o'zgargan: `Runtime/Bohr/BohrAtom2D.cs`, `Runtime/Physics/Hydrogen.cs`, `Tests/Editor/HydrogenTests.cs`,
   `Scenes/AtomSimulation.unity` (Photon Material havolasi);
 - yangi: `Materials/Photon.mat` va `Photon.mat.meta`.
-
-02-darsning 5-qadami (MSAA, `Assets/Settings/PC_RPAsset.asset`) hali push qilinmagan bo'lsa, uni alohida commit
-qiling.
 
 ## Ixtiyoriy tajribalar
 

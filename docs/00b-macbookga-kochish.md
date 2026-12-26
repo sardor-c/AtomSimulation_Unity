@@ -16,9 +16,9 @@ Kurs kodi ikkala tizimda bir xil, o'zgaradigan narsa faqat atrofdagi muhit.
 | `Assets` (`.meta` fayllari bilan), `Packages`, `ProjectSettings` | GitHub orqali |
 | `docs`, `CLAUDE.md`, `.gitignore` | GitHub orqali |
 | `Library` (986 MB) | bormaydi. Mac'dagi Unity birinchi ochilishda o'zi quradi |
-| `UserSettings`, `.idea`, `.csproj`, `.slnx` | bormaydi, har bir kompyuterda o'ziniki |
-| "External Script Editor = Rider" tanlovi | bormaydi. Bu loyihaning emas, kompyuterning sozlamasi (4-qadamda qayta qilasiz) |
-| Unity Editor va Rider dasturlari | Mac'da alohida o'rnatiladi |
+| `UserSettings`, `.vscode`, `.csproj`, `.slnx` | bormaydi, har bir kompyuterda o'ziniki |
+| "External Script Editor = Visual Studio Code" tanlovi | bormaydi. Bu loyihaning emas, kompyuterning sozlamasi (4-qadamda qayta qilasiz) |
+| Unity Editor va VS Code (kengaytmalari bilan) | Mac'da alohida o'rnatiladi |
 | Yonidagi tayyor `AtomSimulation` loyihasi | bormaydi, u Git'da yo'q (oxirgi bo'limga qarang) |
 
 ## 1-qadam (Windows). Hamma ishni GitHub'ga yuboring
@@ -28,7 +28,7 @@ kompyuterda turibdi, GitHub'da faqat 00-dars bor. Dars tugamagan bo'lsa ham comm
 "WIP" (work in progress, "ish davom etmoqda") deb belgilanadi.
 
 1. Unity ochiq bo'lsa: **Ctrl+S**, keyin Unity'ni yoping. Saqlanmagan sahna diskda yo'q, demak Git ham uni ko'rmaydi.
-2. Rider terminalida:
+2. VS Code terminalida (**Terminal → New Terminal**):
 
 ```
 git add .
@@ -60,7 +60,8 @@ bir nechta fayl, shu qo'llanma va `CLAUDE.md`.
    - yoki Safari manzil qatoriga `unityhub://6000.6.9f1/8c45277fb9c5` deb yozing, Hub aynan shu versiyani ochadi.
 
    Mac'ingiz M1 yoki undan yangi bo'lsa, **Apple silicon** variantini tanlang. Qo'shimcha modul hozircha kerak emas.
-4. **Rider.** [jetbrains.com/rider](https://www.jetbrains.com/rider/) dan, Windows'dagi JetBrains akkauntingiz bilan.
+4. **VS Code.** [code.visualstudio.com](https://code.visualstudio.com) dan, keyin ichida Microsoft'ning **Unity**
+   kengaytmasi (00-dars, 4.2).
 
 ## 3-qadam (Mac). Loyihani olish va ochish
 
@@ -83,13 +84,13 @@ Keyin:
 3. Editor bo'sh `Untitled` sahna bilan ochilishi mumkin: oxirgi qaysi sahna ochiq turgani ham `Library`da
    saqlanadi. Project oynasida `Assets/AtomSIm/Scenes/AtomSimulation` ni ikki marta bosing.
 
-## 4-qadam (Mac). Rider'ni ulash
+## 4-qadam (Mac). VS Code'ni ulash
 
 00-darsning 4.2-bo'limi, faqat menyu boshqa joyda: Mac'da sozlamalar **Edit** menyusida emas, eng chapdagi
 **Unity** menyusida.
 
 1. **Unity → Settings...** (**Cmd+,**) → **External Tools**.
-2. **External Script Editor** ro'yxatidan Rider'ni tanlang.
+2. **External Script Editor** ro'yxatidan **Visual Studio Code** ni tanlang.
 3. **Regenerate project files**.
 4. **Assets → Open C# Project**.
 
@@ -170,4 +171,4 @@ git status
 
 `git status` da fayllar `renamed: Assets/AtomSIm/... -> Assets/AtomSim/...` bo'lib ko'rinadi. `.meta` fayl ham
 ko'chgani uchun GUID o'zgarmaydi va sahnadagi havolalar buzilmaydi. Keyin 1-qadamdagi commit va push.
-Agar `Permission denied` chiqsa, Rider'ni ham yopib, buyruqlarni oddiy PowerShell'da bajaring.
+Agar `Permission denied` chiqsa, VS Code'ni ham yopib, buyruqlarni oddiy PowerShell'da bajaring.

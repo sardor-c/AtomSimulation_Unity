@@ -14,10 +14,9 @@ cross-machine memory (it travels through GitHub).
   however basic (vector, sin/cos, radian, force, energy, probability, integral as a sum): an everyday example,
   small numbers worked by hand, then where it is in the code. No unexplained notation; avoid Greek letters and
   calculus symbols, or introduce each one in words first.
-- Learning Unity from scratch. Lessons 00–04 say **JetBrains Rider** (2026.3 installed on this PC;
-  `com.unity.ide.rider` 3.1.0). **On 2026-12-06 the user said they use VS Code as their editor**; the video scripts
-  were switched to VS Code. Lessons 00–04 still say Rider: the user was asked whether to switch them too (record
-  the answer here).
+- Learning Unity from scratch. **Editor = VS Code** (said 2026-12-06; on 2026-12-26 they confirmed the lessons should
+  say so too: 00–04 were rewritten, all new lessons use VS Code, never Rider). VS Code with the Unity, C# and C# Dev Kit
+  extensions is installed on this PC.
 - Windows PC (RTX 3060, i5-12400F, 165 Hz monitor) and a MacBook (used in the OpenGL course). **On 2026-11-26 the
   user said they want to continue this course on the MacBook** (see "macOS" below). Answered 2026-11-28: the Mac is
   a **MacBook Pro with M1 Pro** (Apple silicon; that model has a 120 Hz ProMotion display, not measured). **All
@@ -194,8 +193,9 @@ Part II — Bohr model (2D)
   `Hydrogen.HcEvNm/GapEv/PhotonWavelengthNm/PhotonEnergyEv`, mouse → ScreenPointToRay → plane z = 0 (worked by
   hand), normalize, nested class, List/foreach, pooling (SetActive), wave packet (envelope × sin, (−y, x)),
   colour stops + InverseLerp/Color.Lerp, absorption with 0.03 eV tolerance, right-click laser (Inspector λ).
-- 05 Nurlanish va spektr: spontaneous emission, random lifetime (exponential), series (Lyman/Balmer/Paschen),
-  656 nm test, de Broglie standing wave, C# events.
+- 05 Nurlanish va spektr (written 2026-12-26): spontaneous emission, cascade, Random.Range, half-life, log2 as "how many
+  halvings", mean vs half-life, law of large numbers, series, 4 visible Balmer lines, events, struct, Dictionary,
+  `SpectrumStrip`, de Broglie wavelength worked by hand (one wave on orbit 1), standing wave.
 Part III — quantum atom
 - 06 To'lqin funksiyasi: probability, |psi|^2, 1s, normalisation as a sum (trapezoid), spherical coords, radial part
   (Laguerre), tests (norm, mean radius, nodes).
@@ -402,6 +402,19 @@ Update this at the end of every session.
   Later the same day the user said they use **VS Code**, not Rider: all Rider places in `docs/video/` were rewritten
   for VS Code (video 00 part C now "VS Code, o'z sahnamiz va GitHub", C1–C12 with a new C2 for the extension; see
   "YouTube video scripts" for the facts and hedges). Lessons 00–04 were not changed (the user was asked).
+- 2026-12-26 (Windows PC): the user is **still doing lesson 04** but asked for lesson 05 in advance, and for lessons
+  00–04 to say VS Code. State found: HEAD = origin/main = `72c0c89` ("04, frag1"); `BohrAtom2D.cs`/`Hydrogen.cs`/tests are
+  still lesson 03's (no lesson-04 code yet), `const` restored in `Hydrogen.cs`, `PC_RPAsset` now `m_MSAA: 4`; the user made
+  their own practice script `Runtime/Bohr/WaveDraver.cs` (sic) + `Scenes/Wave.unity`, a sine in a LineRenderer, correct.
+  Done: Rider → VS Code in docs 00, 00b, 01–04, README and the three video headers (lesson 00 step 4 rewritten; the
+  package's `files.exclude` hides `.meta/.unity/.mat/.asset/ProjectSettings` in the Explorer, so scenes are opened with
+  File → Open File); the const/MSAA notes in 04 marked as fixed. Wrote `docs/05-nurlanish-va-spektr.md` (4 steps), README
+  05 → yozildi. Verified in a scratch copy (6000.6.11f1): every step 0 errors/0 warnings, tests 11/16/21; Play measured:
+  timer mean 1.443 s, >1 s 0.500, >2 s 0.250, >3 s 0.125 (50 000 samples); laser 93.7 nm pumps 1 → 6; 60 cascades give
+  exactly the 4 Balmer lines at x −16.75/−14.17/−8.54/9.85; waves for n = 1, 2, 3, 6 and the +0.3 misfit rendered and
+  looked at; second Play starts clean although domain and scene reload are off. All "nima buzilsa" rows measured.
+  The lesson's diffs replayed on the lesson-04 file give the verified files. Not checked: Inspector clicks, the VS Code
+  UI steps (breakpoint/Attach to Unity, New File, prompts), anything on the Mac.
 
 Decisions so far:
 - The folder was renamed to **`Assets/AtomSim`** in `85d4b40` (was `Assets/AtomSIm`); `Assets/AtomSim.meta` was
@@ -442,39 +455,35 @@ Decisions so far:
   `WavelengthToColor` is a private static in `BohrAtom2D` (make it public or move it when lesson 15's SpectrumView
   needs it); `MaxLevel` still private. `Hydrogen` names: `GapEv`, `PhotonWavelengthNm`, `PhotonEnergyEv` (not in the
   reference; the reference's `TransitionWavelengthNm(upper, lower)` can come in 05 for emission series).
+- Lesson 05 decided (differs from the reference): decay time = `−halfLife × log2(u)` in `Hydrogen.DecayTime(halfLife, u)`
+  (pure, testable; field `m_DecayHalfLife` 1, no +0.25 offset; the reference uses ln and a mean lifetime), `Random` =
+  `UnityEngine.Random` alias; lower level uniform (said to be a simplification). `SpawnPhoton(from, direction, energyEv,
+  emitted)`, emitted photons get `Checked = true` and start `PhotonLength` ahead so the tail ends at the electron.
+  `Transition` event with `readonly struct PhotonEvent {Upper, Lower, Emitted, WavelengthNm}` (own file).
+  `WavelengthColor.FromNm` (`AtomSim.Physics`) replaced `WavelengthToColor`. `Hydrogen` also has
+  `TransitionWavelengthNm(upper, lower)` and `SeriesName(lower)`. New scene object `Spectrum` at (0, −30.5, 0) with
+  `SpectrumStrip` (world-space lines, 380–750 nm; lesson 15 can replace it with the panel). Wave: `m_Wave`, 360 points,
+  amplitude 0.7, `OrbitLine` material. Up/Down arrows stay; `MaxLevel` still private.
 - `PC_RPAsset` MSAA 4x (lesson 02 step 5, 2026-12-02) so thin lines stay continuous in small Game views. The
   reference uses MSAA off + FXAA on the camera instead; the course does not follow it there (FXAA measured useless
   for the gaps). Keep later thin geometry (photon wave packets, standing waves) in mind: MSAA covers it.
 
 ## Next session: start here
 
-0. Two tracks are open: the course (lesson 04 written, not reported done) and the YouTube scripts (00–02 written in
-   `docs/video/`). Ask which one the user continues. For scripts: ask what they found in the dry run / recording
-   (Hub window, Mac keys, lengths, what read badly aloud, the VS Code hedges: UNT0033, shader colours, C# Dev Kit
-   prompts) and fix the scripts; write the next script (03) only when asked, from lesson 03 the same way (read
-   "YouTube video scripts" first; VS Code, not Rider). If the user answered that lessons should say VS Code too,
-   rewrite the Rider parts of lessons 00–04 (00 §Rider setup, `.gitignore` notes, "Rider'da oching" lines) and
-   use VS Code in lesson 05 onwards.
-1. Run `git fetch`, `git status -sb`, `git log --oneline -5`. Expect the docs commits for lesson 04 and for
-   `docs/video/` (made by the user on Windows), possibly the `Enable MSAA 4x` commit (`PC_RPAsset`, `m_MSAA: 4`) and
-   the user's lesson-04 commit.
-   The user did lesson 03 on this Windows PC, not the Mac: ask where they work now if it matters. If `origin/main` is
-   ahead, ask the user to `git pull` here before editing docs (see "macOS").
-2. If the user reports lesson 04 done, review it: `Hydrogen.cs` (now `const` again?), `HydrogenTests.cs` (11 tests),
-   `BohrAtom2D.cs` against the lesson's step-4 file, `Materials/Photon.mat` (AdditiveLine, `_Intensity` 3), scene
-   (`m_PhotonMaterial` assigned). Ask whether clicks land where the photon starts (Game view coordinates, Retina) and
-   whether the right click worked on their machine. Ask what was unclear (light/photon theory, ray math). Still open
-   from earlier: MSAA step 5, Mac-only checks listed in the 2026-12-02/03 entries.
-3. Then write 05 Nurlanish va spektr: spontaneous emission after a random lifetime (exponential: reference
-   `NextLifetime() = -mean·ln(1 − u) + 0.25`, `m_MeanLifetime` 1.4, decay to a random lower level), emitted photon in a
-   random direction (`Emitted` flag: not absorbable), series names (`SeriesName`: Layman/Balmer/Pashen/...),
-   `Hydrogen.TransitionWavelengthNm` + reference test `BalmerAlpha_Is656nm` (656.1 ± 0.5, 121.5 ± 0.3), de Broglie
-   standing wave (`UpdateStandingWave`: n wavelengths around the orbit, 360 points), C# `event Action<PhotonEvent>`.
-   Read the reference parts first; build on the course file (step-4 file of lesson 04), whose structure differs
-   (see "Lesson 04 decided"). Decide whether the Up/Down arrows go away once emission exists. Before running Unity,
-   check `Get-CimInstance Win32_Process` command lines: the user's GUI Editor on the project is fine (work in a
-   scratch copy), but don't collide with another Claude session's batch Editor.
-4. The scratchpad (`l4/steps/s1..s4`, `l4/ev/*.cs` + `run.sh`/`brk.sh`, `check04.py`) is temporary and may be gone.
+0. Lessons 04 and 05 are both written; the user was in the middle of 04 on 2026-12-26. Ask where they are. Don't write 06
+   until 05 is done unless they ask. Second track: YouTube scripts (00–02 written in `docs/video/`); write 03 only when
+   asked, ask for dry-run findings (Hub window, Mac keys, lengths, UNT0033, shader colours, C# Dev Kit prompts).
+1. Run `git fetch`, `git status -sb`, `git log --oneline -5`. Expect the user's docs commit for lesson 05 / VS Code and
+   their lesson-04 commit. If `origin/main` is ahead, ask the user to `git pull` here before editing docs.
+2. Review on request. Lesson 04: `BohrAtom2D.cs` against 04's step-4 file, 11 tests, `Photon.mat` (`_Intensity` 3),
+   `m_PhotonMaterial` assigned; ask whether clicks land where the photon starts (Retina) and the right click works.
+   Lesson 05: against 05's step-4 file, 21 tests, `Spectrum` object with its three fields.
+3. Then 06 To'lqin funksiyasi (see the plan): read the reference `Hydrogen.cs` radial parts and `HydrogenTests.cs` first.
+   Check `Get-CimInstance Win32_Process` for running Unity Editors before starting a batch one.
+4. Harness traps (2026-12-26): a changed, unsaved scene makes `test run` hang forever in batch mode (save dialog), so
+   reopen the scene first; never run two commands against one Editor at once; `bash` started from Python is not Git Bash
+   (copy files in Python); put a timeout on every command and keep each run under a minute.
+   The scratchpad (step files, breakage scripts, checker) is temporary and may be gone.
    Re-create as needed. Lesson checker = substitute `@@FILE step/file@@` placeholders in a source .md with verified
    step files, extract code blocks (also indented ones), apply every ```diff block in order to the previous step's
    file and compare. Input simulation that worked in batch Play mode: `InputSystem.settings.backgroundBehavior =

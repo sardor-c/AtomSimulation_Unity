@@ -60,11 +60,11 @@ qavs ichida: **Ctrl+S (Mac: Cmd+S)**.
 sharlari, `ElectronOrbit` skripti strelkalar bilan `n` ni 1 dan 6 gacha o'zgartiradi.
 
 **Kod uslubi.** Bu darsdan boshlab kodni siz so'ragan uslubda yozamiz: ochuvchi qavs `{` qatorning oxirida turadi
-(Java/K&R uslubi). Loyihadagi `.editorconfig` Rider'ga shu uslubni aytadi. Rider'da **Code → Reformat Code** butun
-faylni shu uslubga keltiradi.
+(Java/K&R uslubi). Loyihadagi `.editorconfig` VS Code'ga shu uslubni aytadi. VS Code'da faylni
+shu uslubga keltirish: **Shift+Alt+F** (Mac: **Shift+Option+F**, buyruq nomi **Format Document**).
 
 **01-darsdagi faylingiz haqida.** Ishingizni ko'rib chiqdim, hammasi to'g'ri ishlaydi. Ikkita mayda narsa bor:
-faylning boshida `using System.Reflection.Metadata;` qatori turibdi (Rider uni o'zi qo'shib qo'ygan, kodda
+faylning boshida `using System.Reflection.Metadata;` qatori turibdi (muharrir uni o'zi qo'shib qo'ygan, kodda
 ishlatilmaydi), `Start` ichida esa ikkita `Debug.Log` bor. 1-qadamda faylni to'liq almashtirasiz, ikkalasi ham
 o'z-o'zidan ketadi.
 
@@ -227,7 +227,7 @@ m_LineMaterial;`.
 
 ### 1.6. Kod
 
-Bu qadamda faylda o'zgarish ko'p, shuning uchun `ElectronOrbit.cs` ni **to'liq** almashtiring. Rider'da faylni
+Bu qadamda faylda o'zgarish ko'p, shuning uchun `ElectronOrbit.cs` ni **to'liq** almashtiring. VS Code'da faylni
 oching, hammasini belgilang (**Ctrl+A**, Mac: **Cmd+A**) va quyidagi bilan almashtiring:
 
 ```csharp
@@ -665,7 +665,7 @@ o'zi taqsimlaydi. Ikkalasi bir xil bo'lsa, butun chiziq bir rangda bo'ladi.
 1. Project oynasida `Assets/AtomSim` ichida **Create → Folder**, nomi `Shaders`.
 2. `Shaders` ichida o'ng tugma → **Create → Shader → URP Unlit Shader**. Nomi `AdditiveLine`. Unity namunaviy
    shader yaratadi.
-3. Faylni ikki marta bosing, u Rider'da ochiladi. Ichidagi hammasini o'chirib, 2.5-bo'limdagi matnni qo'ying va
+3. Faylni ikki marta bosing, u VS Code'da ochiladi. Ichidagi hammasini o'chirib, 2.5-bo'limdagi matnni qo'ying va
    saqlang.
 4. `ElectronOrbit.cs` ga 2.7-bo'limdagi o'zgarishlarni kiriting va saqlang.
 5. Unity'ga qayting. `Materials/OrbitLine` ni tanlang, Inspector'dagi **Shader** ro'yxatidan **AtomSim →
@@ -1014,7 +1014,7 @@ AdditiveLine'dan farqlari:
 
 **Shader.**
 
-1. `Assets/AtomSim/Shaders` ichida **Create → Shader → URP Unlit Shader**, nomi `Glow`. Rider'da ochib, ichini
+1. `Assets/AtomSim/Shaders` ichida **Create → Shader → URP Unlit Shader**, nomi `Glow`. VS Code'da ochib, ichini
    3.6-bo'limdagi matn bilan almashtiring, saqlang.
 
 **Yadro.**

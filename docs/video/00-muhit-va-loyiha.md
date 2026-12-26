@@ -10,7 +10,7 @@ o'z sahnasi qora "kosmos" fonida, loyiha GitHub'da.
 
 - Darsda loyihani Claude yaratib bergan edi. Videoda uni Unity Hub orqali o'zingiz yaratasiz (B1). Darsdagi
   Claude'ga oid narsalar (`CLAUDE.md`, `docs/`, `com.unity.pipeline` paketi) videoda yo'q.
-- Darsda kod muharriri Rider, videoda **VS Code** (C1–C3). Unity bilan VS Code'ni `Visual Studio Editor` paketi
+- Kod muharriri darsda ham, videoda ham **VS Code** (C1–C3). Unity bilan VS Code'ni `Visual Studio Editor` paketi
   bog'laydi, u Universal 3D shablonida bor.
 
 **Yozishdan oldin**:

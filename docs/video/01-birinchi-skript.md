@@ -8,7 +8,7 @@ aylantiradi, strelkalar orbitani `n = 1..6` gacha almashtiradi, kamera hamma orb
 **Darsdan farqlari**:
 
 - Kod Java/K&R uslubida (`{` qator oxirida), 02-darsdagi kabi. Darsda 01 Allman uslubida edi, kod bir xil.
-- Kod muharriri Rider emas, **VS Code** (00-video, C1–C3).
+- Kod muharriri **VS Code** (00-video, C1–C3).
 - Qo'lda hisoblangan misollar 165 Hz o'rniga **60 Hz** bilan (ko'p tomoshabinning monitori shunday).
 - Darsda kamera `-55` ga 5-qadamning o'rtasida o'tkaziladi. Videoda D qismi "`n = 5` da elektron ekrandan chiqib
   ketyapti!" degan savol bilan tugaydi, E qismida FOV bilan sababini topib, kamerani `-55` ga qo'yamiz.

@@ -16,7 +16,7 @@ darsning qaysi bo'limidan olish yozilgan. Yozish paytida darsni ikkinchi ekranda
   nuqtali vergul, UV'siz porlash). Natijalari darsning "Nima buzilsa" jadvalida o'lchangan. Vaqt bo'lmasa, tashlab
   keting.
 - MSAA (darsda keyin qo'shilgan 5-qadam) videoda oddiy E qismi.
-- Kod muharriri Rider emas, **VS Code** (00-video, C1–C3).
+- Kod muharriri **VS Code** (00-video, C1–C3).
 
 **Yozishdan oldin**:
 

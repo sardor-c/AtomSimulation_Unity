@@ -533,7 +533,7 @@ namespace AtomSim.Physics {
 1. Project oynasida `Assets/AtomSim/Runtime` ichida o'ng tugma → **Create → Folder**, nomi `Physics`.
 2. `Physics` ichida o'ng tugma → **Create → Scripting → Empty C# Script**, nomi `Hydrogen`. Bu safar **MonoBehaviour
    Script** emas: bizga komponent kerak emas. Unity ichida `public class Hydrogen { }` bo'lgan fayl yaratadi.
-3. Faylni Rider'da oching, hammasini belgilang (**Ctrl+A**, Mac: **Cmd+A**) va 1.11-bo'limdagi matn bilan
+3. Faylni VS Code'da oching, hammasini belgilang (**Ctrl+A**, Mac: **Cmd+A**) va 1.11-bo'limdagi matn bilan
    almashtiring. Saqlang.
 4. `ElectronOrbit.cs` ga uchta o'zgarishni kiriting va saqlang.
 5. Unity'ga qayting va kompilyatsiya tugashini kuting. Console'da qizil xato bo'lmasligi kerak.
@@ -724,8 +724,8 @@ Bizning to'rtta testimiz:
 Testlar uchun yana bir Unity tushunchasi kerak.
 
 Unity bizning hamma `.cs` fayllarimizni bitta **assembly** ga kompilyatsiya qiladi. Assembly bu kompilyatsiya qilingan
-kod to'plami, `.dll` fayli. Hozircha hammasi `Assembly-CSharp.dll` ichida. Rider'ning Solution oynasida ham
-`Assembly-CSharp` degan loyiha ko'rinadi.
+kod to'plami, `.dll` fayli. Hozircha hammasi `Assembly-CSharp.dll` ichida. Loyiha ildizidagi
+`Assembly-CSharp.csproj` fayli ham shuning uchun shunday nomlangan.
 
 Test kodi uchun ikki shart bor:
 
@@ -768,15 +768,16 @@ Qo'shimcha foyda: faqat testni o'zgartirsangiz, Unity faqat test assembly'sini q
    Bu kutilgan holat (Mac'da yo'l `/` bilan yoziladi). Kodimiz endi yangi assembly'da, u esa hali Input System'ni
    ko'rmaydi. 3–5-bandlarda tuzatamiz.
 3. Project'da `AtomSim.Runtime` faylini tanlang. Inspector'da **Name** maydonida `AtomSim.Runtime` turibdi (fayl
-   nomidan olingan). **Root Namespace** maydoniga `AtomSim` yozing: Rider yangi fayllarga shu namespace'ni taklif
-   qiladi. Bu majburiy emas, lekin qulay.
+   nomidan olingan). **Root Namespace** maydoniga `AtomSim` yozing: bu yangi fayllar uchun boshlang'ich
+   namespace. Majburiy emas, lekin qulay.
 4. **Assembly Definition References** ro'yxatining pastidagi **+** tugmasini bosing. Yangi bo'sh qator paydo bo'ladi.
    Uning o'ng tomonidagi kichik doiracha tugmani (⊙) bosing va ochilgan ro'yxatdan `Unity.InputSystem` ni tanlang
    (qidiruvga `InputSystem` deb yozsangiz tez topiladi). **Use GUIDs** belgisi o'z holicha qolsin.
 5. Inspector'ning eng pastidagi **Apply** tugmasini bosing. Unity qayta kompilyatsiya qiladi va Console'dagi xato
    yo'qoladi.
 
-Rider loyihani qayta yuklaydi: Solution oynasida `AtomSim.Runtime` degan yangi loyiha paydo bo'ladi.
+Unity loyiha fayllarini ham yangilaydi: loyiha ildizida `AtomSim.Runtime.csproj` paydo bo'ladi va VS Code uni o'zi
+yuklaydi.
 
 <details>
 <summary><code>AtomSim.Runtime.asmdef</code> ichida nima bor</summary>
@@ -813,7 +814,7 @@ uzilmaydi.
 
 6. `Assets/AtomSim` ichida **Create → Folder**, nomi `Tests`. Uning ichida yana bitta papka: `Editor`.
 7. `Tests/Editor` ichida o'ng tugma → **Create → Scripting → Assembly Definition**, nomi `AtomSim.Tests`.
-8. Faylni Rider'da oching: Unity'da ikki marta bosing (ochilmasa, Rider'ning chap tomonidagi fayllar ro'yxatidan
+8. Faylni VS Code'da oching: Unity'da ikki marta bosing (ochilmasa, VS Code'ning Explorer oynasidan
    `Assets/AtomSim/Tests/Editor/AtomSim.Tests.asmdef` ni toping). Ichidagini quyidagi bilan almashtiring va saqlang:
 
    ```json
@@ -841,7 +842,7 @@ uzilmaydi.
      **EditMode** testlar bo'ladi.
 
    Papka nomi `Editor` bo'lgani shart emas (asmdef o'zi hal qiladi), lekin Unity loyihalarida shunday nomlash odat.
-9. `Tests/Editor` ichida **Create → Scripting → Empty C# Script**, nomi `HydrogenTests`. Rider'da oching va 2.6-bo'limdagi
+9. `Tests/Editor` ichida **Create → Scripting → Empty C# Script**, nomi `HydrogenTests`. VS Code'da oching va 2.6-bo'limdagi
    matn bilan almashtiring, saqlang.
 
 ### 2.6. Kod
@@ -993,7 +994,7 @@ nom chalkashlikning oldini oladi.
 
 1. Project oynasida `Assets/AtomSim/Runtime/Bohr/ElectronOrbit.cs` ni tanlang. **F2** (Mac: **Return**) yoki o'ng tugma
    → **Rename**. Yangi nom `BohrAtom2D`, **Enter**. Kengaytmani (`.cs`) Unity o'zi qoldiradi.
-2. Rider'da fayl endi `BohrAtom2D.cs` deb ataladi. Uni oching, hammasini belgilang va 3.4-bo'limdagi matn bilan
+2. VS Code'da fayl endi `BohrAtom2D.cs` deb ataladi. Uni oching, hammasini belgilang va 3.4-bo'limdagi matn bilan
    almashtiring. Saqlang.
 3. Unity'ga qayting. Hierarchy'da `Atom` ni tanlang: Inspector'da endi **Bohr Atom 2D** komponenti, qiymatlari o'sha:
    Electron, Line Material, Level Spacing 4, Angular Speed 2.4, ikkita rang.

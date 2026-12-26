@@ -10,17 +10,17 @@ Kursning uchta maqsadi bor va har bir darsda uchchalasi birga keladi:
 - **Matematika**: koordinata, vektor, burchak, sin/cos, darajalar, yig'indi, ehtimollik, matritsa. Hammasi noldan.
 - **Fizika**: atom, zaryad va kuch, energiya, yorug'lik va foton, kvant mexanikasi. Hammasi noldan.
 
-Kodni va Editor'dagi har bir ishni o'zingiz qilasiz, har bir qadam darsda tushuntiriladi. Kodni Rider'da yozasiz.
+Kodni va Editor'dagi har bir ishni o'zingiz qilasiz, har bir qadam darsda tushuntiriladi. Kodni VS Code'da yozasiz.
 Har bir dars avvalgisining ustiga quriladi, shuning uchun tartib bilan boring.
 
 Holat: **bajarildi** (siz qilib bo'ldingiz), **yozildi** (dars tayyor), **reja** (hali yozilmagan). Reja kurs
-davomida o'zgarishi mumkin. Har bir dars siz oldingisini tugatganingizdan keyin yoziladi.
+davomida o'zgarishi mumkin. Darslar odatda oldingisi tugagach yoziladi.
 
 ## I qism: Unity asoslari
 
 | # | Dars | Holat |
 |---|---|---|
-| 00 | [Muhit va loyiha: Unity, Rider va Git](00-muhit-va-loyiha.md) | bajarildi |
+| 00 | [Muhit va loyiha: Unity, VS Code va Git](00-muhit-va-loyiha.md) | bajarildi |
 | 00b | [MacBook'ga ko'chish](00b-macbookga-kochish.md) (dars emas, qo'llanma) | yozildi |
 | 01 | [Birinchi skript: yadro atrofida aylanayotgan elektron](01-birinchi-skript.md) | bajarildi |
 | 02 | [Yorug'lik chizamiz: orbitalar, birinchi shader va Bloom](02-yoruglik-chizamiz.md) | bajarildi (5-qadam keyin qo'shildi) |
@@ -31,7 +31,7 @@ davomida o'zgarishi mumkin. Har bir dars siz oldingisini tugatganingizdan keyin 
 |---|---|---|
 | 03 | [Bor atomi: energiya darajalari va birinchi test](03-bor-atomi.md) | bajarildi |
 | 04 | [Foton: yorug'lik, to'lqin uzunligi va yutilish](04-foton.md) | yozildi |
-| 05 | Nurlanish va spektr: tasodif, yashash vaqti, de Broyl to'lqini | reja |
+| 05 | [Nurlanish va spektr: tasodif, vodorod chiziqlari va de Broyl to'lqini](05-nurlanish-va-spektr.md) | yozildi |
 
 ## III qism: Kvant atom
 
